@@ -14,6 +14,20 @@ function getResend(): Resend {
 
 const fromEmail = process.env.RESEND_FROM_EMAIL || 'LYNKS Admin <support@wearelynks.com>';
 
+export async function sendWebsiteFormEmail(subject: string, replyTo: string, fields: Record<string, string>) {
+  const { data, error } = await getResend().emails.send({
+    from: fromEmail,
+    to: 'support@wearelynks.com',
+    replyTo,
+    subject: `LYNKS website: ${subject}`,
+    text: Object.entries(fields).map(([label, value]) => `${label}: ${value || 'Not provided'}`).join('\n\n'),
+  });
+
+  if (error || !data?.id) {
+    throw new Error('Form email delivery failed');
+  }
+}
+
 export async function sendPasswordResetEmail(to: string, resetUrl: string) {
   await getResend().emails.send({
     from: fromEmail,

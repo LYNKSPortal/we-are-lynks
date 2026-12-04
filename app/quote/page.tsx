@@ -23,9 +23,29 @@ export default function Quote() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [feedback, setFeedback] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Quote request submitted:', formData);
+    if (status === 'loading') return;
+    setStatus('loading');
+    setFeedback('');
+    try {
+      const response = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'quote', ...formData }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to send your request. Please try again.');
+      setStatus('success');
+      setFeedback(data.message);
+      setFormData({ name: '', email: '', phone: '', company: '', service: '', budget: '', timeline: '', message: '' });
+    } catch (error) {
+      setStatus('error');
+      setFeedback(error instanceof Error ? error.message : 'Unable to send your request. Please try again.');
+    }
   };
 
   const services = [
@@ -226,11 +246,15 @@ export default function Quote() {
 
               <button
                 type="submit"
+                disabled={status === 'loading'}
                 className="w-full bg-[#dbf72c] text-[#0c0f17] px-8 py-4 rounded-lg font-semibold text-lg hover:shadow-2xl hover:shadow-[#dbf72c]/50 transition-all duration-300 flex items-center justify-center gap-2"
               >
-                Submit Quote Request
+                {status === 'loading' ? 'Sending...' : 'Submit Quote Request'}
                 <Send size={20} />
               </button>
+              {feedback && (
+                <p role="status" className={status === 'success' ? 'text-[#dbf72c]' : 'text-red-400'}>{feedback}</p>
+              )}
             </form>
           </div>
 

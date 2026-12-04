@@ -13,9 +13,29 @@ export default function Contact() {
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [feedback, setFeedback] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
+    if (status === 'loading') return;
+    setStatus('loading');
+    setFeedback('');
+    try {
+      const response = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'contact', ...formData }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to send your message. Please try again.');
+      setStatus('success');
+      setFeedback(data.message);
+      setFormData({ name: '', email: '', company: '', service: '', message: '' });
+    } catch (error) {
+      setStatus('error');
+      setFeedback(error instanceof Error ? error.message : 'Unable to send your message. Please try again.');
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -177,11 +197,15 @@ export default function Contact() {
 
                   <button
                     type="submit"
+                    disabled={status === 'loading'}
                     className="w-full bg-[#dbf72c] text-[#0c0f17] px-8 py-4 rounded-lg font-semibold text-lg hover:shadow-2xl hover:shadow-[#dbf72c]/50 transition-all duration-300 flex items-center justify-center gap-2"
                   >
-                    Send Message
+                    {status === 'loading' ? 'Sending...' : 'Send Message'}
                     <Send size={20} />
                   </button>
+                  {feedback && (
+                    <p role="status" className={status === 'success' ? 'text-[#dbf72c]' : 'text-red-400'}>{feedback}</p>
+                  )}
                 </form>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sql } from '@/lib/db';
+import { sendWebsiteFormEmail } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
   try {
@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
     const { name, email } = body;
 
     // Validate input
-    if (!name || !email) {
+    if (typeof name !== 'string' || !name.trim() || name.length > 300 || typeof email !== 'string' || !email.trim() || email.length > 300) {
       return NextResponse.json(
         { error: 'Name and email are required' },
         { status: 400 }
@@ -24,11 +24,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Insert into database
-    await sql`
-      INSERT INTO newsletter_subscribers (name, email)
-      VALUES (${name}, ${email})
-      ON CONFLICT (email) DO NOTHING
-    `;
+    await sendWebsiteFormEmail('Newsletter sign-up', email.trim(), {
+      Name: name.trim(),
+      Email: email.trim(),
+    });
 
     return NextResponse.json(
       { message: 'Successfully subscribed to newsletter!' },
