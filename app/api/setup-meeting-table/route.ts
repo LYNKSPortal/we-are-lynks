@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-import { neon } from '@neondatabase/serverless';
-
-const sql = neon(process.env.DATABASE_URL!);
+import { sql } from '@/lib/db';
 
 export async function GET() {
   try {
@@ -28,6 +26,9 @@ export async function GET() {
     
     await sql`CREATE INDEX IF NOT EXISTS idx_meeting_requests_status ON meeting_requests(status)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_meeting_requests_created_at ON meeting_requests(created_at)`;
+
+    await sql`ALTER TABLE meeting_requests ADD COLUMN IF NOT EXISTS location_name VARCHAR(255)`;
+    await sql`ALTER TABLE meeting_requests ADD COLUMN IF NOT EXISTS location_address TEXT`;
     
     console.log('✅ Table and indexes created successfully!');
     

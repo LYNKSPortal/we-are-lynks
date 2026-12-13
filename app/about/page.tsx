@@ -60,13 +60,13 @@ export default function About() {
     <div className="min-h-screen bg-[#0c0f17]">
       <section className="relative bg-[#0c0f17] text-white py-32 pt-56 border-b border-gray-800 overflow-hidden">
         <div className="absolute inset-0 w-full h-full overflow-hidden">
-          <HeroVideo playbackId="RWDou02QSyKnxYN0101T01KdhBajqZ5mkvYtHwWRXzuBbaw" />
+          <HeroVideo playbackId="R02oMQdSJTEZt300TrIL00Qghn3O6S02a01dv5f5AcFt4vZA" />
           <div className="absolute inset-0 bg-black/60"></div>
         </div>
         
         <div className="relative max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">About LYNKS</h1>
+            <h1 className="text-5xl md:text-6xl font-bold mb-6">About We Are LYNKS</h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
               A global team of digital experts passionate about transforming businesses through technology and creativity.
             </p>
@@ -83,25 +83,42 @@ export default function About() {
               </h2>
               <div className="space-y-4 text-lg text-gray-400">
                 <p>
-                  Founded with a vision to bridge the gap between technology and business success, 
-                  LYNKS has grown from a small startup to a global digital agency serving clients 
-                  across 50+ countries.
+                  At We Are LYNKS, we are driven by a genuine passion for helping businesses reach
+                  their full potential. Every project we undertake is more than just a service,
+                  it&apos;s an opportunity to make a meaningful difference to a business and its future.
                 </p>
                 <p>
-                  Our journey began with a simple belief: every business deserves access to 
-                  world-class digital solutions. Today, we&apos;re proud to have helped hundreds of 
-                  companies transform their digital presence and achieve remarkable growth.
+                  We take a comprehensive approach to understanding how each business operates,
+                  identifying weaknesses, inefficiencies and missed opportunities. From improving
+                  visual identity and digital functionality to implementing bespoke systems,
+                  streamlining operations and strengthening marketing strategies, every change we
+                  make is designed with a clear purpose, to maximise exposure, improve performance
+                  and create greater opportunities for revenue and sustainable growth.
                 </p>
                 <p>
-                  From cutting-edge web development to stunning visual content, our multidisciplinary 
-                  team brings together expertise across all aspects of digital marketing and technology. 
-                  We don&apos;t just build websites and apps—we create experiences that drive real business results.
+                  Our philosophy is built around three perspectives: our clients, their customers
+                  and our own professional expertise. We believe the most effective solutions are
+                  created when these three perspectives come together. We aren&apos;t afraid to
+                  challenge existing ideas, question established processes or introduce new
+                  approaches when we believe they will deliver greater value.
+                </p>
+                <p>
+                  What truly defines LYNKS is the relationships we build. Whether a project takes a
+                  matter of weeks or develops into a partnership lasting years, we invest ourselves
+                  personally in every business we work with. We value honest communication, mutual
+                  trust and a shared ambition to succeed.
+                </p>
+                <p>
+                  Whilst success can never be guaranteed, we are committed to giving every business
+                  we work with the strongest possible opportunity to succeed. Our ambition is not
+                  simply to improve where a business stands today, but to create the foundations
+                  that allow it to grow, evolve and operate on a significantly greater scale tomorrow.
                 </p>
               </div>
             </div>
             <div className="relative h-96 lg:h-full min-h-[400px] rounded-2xl overflow-hidden">
               <Image
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=600&fit=crop"
+                src="/about-us-img.jpg"
                 alt="Team collaboration"
                 fill
                 className="object-cover"

@@ -53,7 +53,8 @@ export async function POST(request: Request) {
   try {
     await sendWebsiteFormEmail(form.subject, fields.Email, fields);
     return NextResponse.json({ message: 'Your request has been sent successfully. We will be in touch shortly.' });
-  } catch {
+  } catch (err) {
+    console.error('Enquiry email failed:', err);
     return NextResponse.json({ error: 'Unable to send your request. Please try again or email support@wearelynks.com.' }, { status: 502 });
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { sendMeetingConfirmationEmail } from '@/lib/email';
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
     }
 
     const meetings = await sql`
-      SELECT id, type, name, email, phone, platform, timezone,
+      SELECT id, type, name, email, phone, platform, timezone, location_name, location_address,
              preferred_date, preferred_time, message, status, created_at
       FROM meeting_requests
       ORDER BY preferred_date ASC, preferred_time ASC
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { type, name, email, phone, platform, timezone, preferredDate, preferredTime, message } = body;
+    const { type, name, email, phone, platform, timezone, locationName, locationAddress, preferredDate, preferredTime, message, sendEmail } = body;
 
     if (!type || !name || !email || !phone || !preferredDate || !preferredTime) {
       return NextResponse.json(
@@ -48,13 +49,20 @@ export async function POST(request: NextRequest) {
 
     await sql`
       INSERT INTO meeting_requests (
-        type, name, email, phone, platform, timezone, preferred_date, preferred_time, message, status, created_at
+        type, name, email, phone, platform, timezone, location_name, location_address, preferred_date, preferred_time, message, status, created_at
       )
       VALUES (
         ${type}, ${name}, ${email}, ${phone}, ${platform || null}, ${timezone || null},
+        ${locationName || null}, ${locationAddress || null},
         ${preferredDate}, ${preferredTime}, ${message || ''}, 'confirmed', NOW()
       )
     `;
+
+    if (sendEmail) {
+      await sendMeetingConfirmationEmail({
+        name, email, phone, type, platform, timezone, locationName, locationAddress, preferredDate, preferredTime, message,
+      });
+    }
 
     return NextResponse.json({ message: 'Meeting booked successfully' }, { status: 201 });
   } catch (error) {
@@ -75,7 +83,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, name, email, phone, platform, timezone, preferredDate, preferredTime, message, status } = body;
+    const { id, name, email, phone, platform, timezone, locationName, locationAddress, preferredDate, preferredTime, message, status, type, sendEmail } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'ID is required' }, { status: 400 });
@@ -83,17 +91,26 @@ export async function PATCH(request: NextRequest) {
 
     await sql`
       UPDATE meeting_requests SET
+        type = ${type},
         name = ${name},
         email = ${email},
         phone = ${phone},
         platform = ${platform || null},
         timezone = ${timezone || null},
+        location_name = ${locationName || null},
+        location_address = ${locationAddress || null},
         preferred_date = ${preferredDate},
         preferred_time = ${preferredTime},
         message = ${message || ''},
         status = ${status}
       WHERE id = ${id}
     `;
+
+    if (sendEmail && status === 'confirmed') {
+      await sendMeetingConfirmationEmail({
+        name, email, phone, type, platform, timezone, locationName, locationAddress, preferredDate, preferredTime, message,
+      });
+    }
 
     return NextResponse.json({ message: 'Meeting updated successfully' }, { status: 200 });
   } catch (error) {

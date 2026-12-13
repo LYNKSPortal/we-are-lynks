@@ -157,7 +157,7 @@ export default function Home() {
               Trusted by Our Clients
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              See what our clients say about working with LYNKS.
+              See what our clients say about working with We Are LYNKS.
             </p>
           </div>
           <TrustpilotWidget businessUnitId={process.env.NEXT_PUBLIC_TRUSTPILOT_BUSINESS_UNIT_ID} />
@@ -170,7 +170,7 @@ export default function Home() {
             Ready to Transform Your Business?
           </h2>
           <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-            Join hundreds of satisfied clients worldwide who trust LYNKS for their digital success.
+            Join hundreds of satisfied clients worldwide who trust We Are LYNKS for their digital success.
           </p>
           <Link
             href="/contact"

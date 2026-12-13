@@ -1,6 +1,6 @@
-# LYNKS - Global IT & Marketing Solutions
+# We Are LYNKS - Global IT & Marketing Solutions
 
-A modern, professional website for LYNKS, a global IT and marketing company offering comprehensive digital services including web development, mobile apps, social media management, PPC, design, photography, and videography.
+A modern, professional website for We Are LYNKS, a global IT and marketing company offering comprehensive digital services including web development, mobile apps, social media management, PPC, design, photography, and videography.
 
 ## 🚀 Features
 
@@ -137,11 +137,11 @@ Replace placeholder images from Unsplash with your own:
 
 ## 🤝 Contributing
 
-This is a custom project for LYNKS. For modifications or updates, please contact the development team.
+This is a custom project for We Are LYNKS. For modifications or updates, please contact the development team.
 
 ## 📄 License
 
-Copyright © 2026 LYNKS. All rights reserved.
+Copyright © 2026 We Are LYNKS. All rights reserved.
 
 ## 📞 Support
 
@@ -151,4 +151,4 @@ For questions or support, contact:
 
 ---
 
-Built with ❤️ by LYNKS
+Built with ❤️ by We Are LYNKS

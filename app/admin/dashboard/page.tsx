@@ -83,7 +83,7 @@ export default function AdminDashboard() {
     <div>
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
-        <p className="text-gray-400">Overview of your LYNKS admin panel</p>
+        <p className="text-gray-400">Overview of your We Are LYNKS admin panel</p>
       </div>
 
       {loading ? (

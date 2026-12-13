@@ -14,6 +14,7 @@ export default function Navbar() {
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/services', label: 'Services' },
+    { href: '/portfolio', label: 'Portfolio' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
   ];
@@ -29,7 +30,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center">
             <Image
               src="/new-logo.png"
-              alt="LYNKS Logo"
+              alt="We Are LYNKS Logo"
               width={3000}
               height={825}
               priority

@@ -41,7 +41,7 @@ export default function ForgotPassword() {
         <div className="text-center mb-8">
           <Image
             src="/logo-light-version.png"
-            alt="LYNKS Logo"
+            alt="We Are LYNKS Logo"
             width={200}
             height={67}
             className="mx-auto mb-4"

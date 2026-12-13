@@ -1,10 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink, Calendar, Tag, CheckCircle } from 'lucide-react';
-import { neon } from '@neondatabase/serverless';
+import { ArrowLeft, ExternalLink, Tag, CheckCircle } from 'lucide-react';
+import { sql } from '@/lib/db';
 import { notFound } from 'next/navigation';
-
-const sql = neon(process.env.DATABASE_URL!);
 
 async function getProject(id: string) {
   try {
@@ -180,11 +178,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   {service}
                 </span>
               ))}
-              {project.tags.map((tag: string, tagIndex: number) => (
-                <span key={tagIndex} className="bg-white/10 text-white px-3 py-1 rounded-full text-sm">
-                  {tag}
-                </span>
-              ))}
+              {project.tags
+                .filter((tag: string) => !project.category.split(', ').includes(tag))
+                .map((tag: string, tagIndex: number) => (
+                  <span key={tagIndex} className="bg-white/10 text-white px-3 py-1 rounded-full text-sm">
+                    {tag}
+                  </span>
+                ))}
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-4">
@@ -200,17 +200,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       {/* Project Info Bar */}
       <section className="bg-gray-900 border-y border-gray-800">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-center md:text-left">
             <div>
               <div className="text-gray-400 text-sm mb-1">Client</div>
               <div className="text-white font-semibold text-lg">{project.client}</div>
-            </div>
-            <div>
-              <div className="text-gray-400 text-sm mb-1">Date</div>
-              <div className="text-white font-semibold text-lg flex items-center justify-center md:justify-start gap-2">
-                <Calendar size={18} className="text-[#dbf72c]" />
-                {project.date}
-              </div>
             </div>
             <div>
               <div className="text-gray-400 text-sm mb-1">Duration</div>

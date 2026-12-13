@@ -3,12 +3,23 @@
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Users, Mail, FileText, LogOut, LayoutDashboard, Briefcase, Calendar } from 'lucide-react';
-import { useEffect } from 'react';
+import { Users, Mail, FileText, LogOut, LayoutDashboard, Briefcase, Calendar, Receipt, Sun, Moon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const [light, setLight] = useState(false);
+
+  useEffect(() => {
+    setLight(localStorage.getItem('admin-theme') === 'light');
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !light;
+    setLight(next);
+    localStorage.setItem('admin-theme', next ? 'light' : 'dark');
+  };
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -29,15 +40,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0f17]">
+    <div className={`min-h-screen bg-[#0c0f17] ${light ? 'admin-light' : ''}`}>
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-gray-900 border-r border-gray-800">
         <div className="p-6">
-          <div className="mb-2">
-            <img src="/logo-light-version.png" alt="LYNKS" className="h-10 w-auto mb-4" />
-            <h1 className="text-2xl font-bold text-[#dbf72c]">LYNKS Admin</h1>
-          </div>
-          <p className="text-gray-400 text-sm">Welcome, {session.user?.name}</p>
+          <img src="/logo-light-version.png" alt="We Are LYNKS" className="h-10 w-auto" />
         </div>
 
         <nav className="px-4 space-y-2">
@@ -77,6 +84,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span>Quotes</span>
           </Link>
           <Link
+            href="/admin/dashboard/invoices"
+            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+          >
+            <Receipt size={20} />
+            <span>Invoices</span>
+          </Link>
+          <Link
             href="/admin/dashboard/portfolio"
             className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
           >
@@ -85,7 +99,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4">
+        <div className="absolute bottom-0 left-0 right-0 p-4 space-y-2">
+          <button
+            onClick={toggleTheme}
+            className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+          >
+            {light ? <Moon size={20} /> : <Sun size={20} />}
+            <span>{light ? 'Dark Mode' : 'Light Mode'}</span>
+          </button>
           <button
             onClick={() => signOut({ callbackUrl: '/admin/login' })}
             className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-red-400 transition-colors"

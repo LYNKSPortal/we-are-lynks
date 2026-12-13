@@ -1,16 +1,15 @@
 {
-  "name": "lynks",
+  "name": "we-are-lynks",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1123.0",
-    "@aws-sdk/rds-signer": "^3.1123.0",
     "@aws-sdk/s3-request-presigner": "^3.1123.0",
     "@mux/mux-node": "^12.8.1",
     "@mux/mux-player": "^3.14.1",
@@ -23,6 +22,7 @@
     "lucide-react": "^1.7.0",
     "next": "16.2.2",
     "next-auth": "^4.24.13",
+    "pdfmake": "^0.2.20",
     "pg": "^8.23.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -31,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pdfmake": "^0.3.5",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",

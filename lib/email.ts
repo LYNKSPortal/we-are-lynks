@@ -12,19 +12,184 @@ function getResend(): Resend {
   return resend;
 }
 
-const fromEmail = process.env.RESEND_FROM_EMAIL || 'LYNKS Admin <support@wearelynks.com>';
+const fromEmail = process.env.RESEND_FROM_EMAIL || 'We Are LYNKS Admin <support@wearelynks.com>';
 
 export async function sendWebsiteFormEmail(subject: string, replyTo: string, fields: Record<string, string>) {
   const { data, error } = await getResend().emails.send({
     from: fromEmail,
     to: 'support@wearelynks.com',
     replyTo,
-    subject: `LYNKS website: ${subject}`,
+    subject: `We Are LYNKS website: ${subject}`,
     text: Object.entries(fields).map(([label, value]) => `${label}: ${value || 'Not provided'}`).join('\n\n'),
   });
 
   if (error || !data?.id) {
-    throw new Error('Form email delivery failed');
+    throw new Error(`Form email delivery failed: ${JSON.stringify(error)}`);
+  }
+}
+
+const LYNKS_LOGO_URL = 'https://www.wearelynks.com/new-logo.png';
+
+function brandedEmailShell(content: string) {
+  return `
+    <div style="font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #0c0f17; padding: 40px 16px;">
+      <div style="max-width: 800px; margin: 0 auto; background-color: #151924; border: 1px solid #2a3040; border-radius: 16px; overflow: hidden;">
+        <div style="background-color: #0c0f17; padding: 28px 32px; border-bottom: 1px solid #2a3040;">
+          <img src="${LYNKS_LOGO_URL}" alt="We Are LYNKS" width="250" style="display: block; height: auto;" />
+        </div>
+        <div style="padding: 32px; color: #e5e7eb;">
+          ${content}
+        </div>
+        <div style="padding: 20px 32px; border-top: 1px solid #2a3040; color: #6b7280; font-size: 12px;">
+          We Are LYNKS &mdash; <a href="mailto:support@wearelynks.com" style="color: #dbf72c; text-decoration: none;">support@wearelynks.com</a>
+        </div>
+      </div>
+      <div style="max-width: 800px; margin: 16px auto 0; padding: 0 8px; color: #4b5563; font-size: 11px; line-height: 1.6; text-align: center;">
+        &copy; 2026 We Are LYNKS. All rights reserved. Proud Manx Business.<br/>
+        We Are LYNKS is a trading name of YELLOWBUSH LIMITED, a company incorporated in the Isle of Man under the Companies Acts 1931&ndash;2004 (Company No. 132894C). Registered Office: Unit 02, Hills Meadow Industrial Estate, Peel Road, Douglas, IM1 5EA, Isle of Man.<br/>
+        <a href="https://www.wearelynks.com/terms" style="color: #4b5563;">Terms &amp; Conditions</a> &middot;
+        <a href="https://www.wearelynks.com/privacy" style="color: #4b5563;">Privacy Policy</a>
+      </div>
+    </div>`;
+}
+
+const customerContactFooter = `
+    <div style="margin-top: 28px; padding-top: 24px; border-top: 1px solid #2a3040;">
+      <h3 style="margin: 0 0 12px; color: #dbf72c; font-size: 15px;">Get In Touch</h3>
+      <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
+        <tr>
+          <td style="padding: 4px 0; color: #9ca3af; font-size: 13px;">Email</td>
+          <td style="padding: 4px 0;"><a href="mailto:support@wearelynks.com" style="color: #e5e7eb; text-decoration: none;">support@wearelynks.com</a></td>
+        </tr>
+        <tr>
+          <td style="padding: 4px 0; color: #9ca3af; font-size: 13px;">Phone / WhatsApp</td>
+          <td style="padding: 4px 0;"><a href="https://wa.me/447624217466" style="color: #e5e7eb; text-decoration: none;">+44 7624 217466</a></td>
+        </tr>
+        <tr>
+          <td style="padding: 4px 0; color: #9ca3af; font-size: 13px;">Business hours</td>
+          <td style="padding: 4px 0; color: #e5e7eb;">Mon&ndash;Fri: 9AM &ndash; 6PM &middot; Serving clients worldwide</td>
+        </tr>
+      </table>
+
+    </div>`;
+
+export async function sendMeetingConfirmationEmail(meeting: {
+  name: string;
+  email: string;
+  phone: string;
+  type: string;
+  platform?: string | null;
+  timezone?: string | null;
+  locationName?: string | null;
+  locationAddress?: string | null;
+  preferredDate: string;
+  preferredTime: string;
+  message?: string;
+}) {
+  const when = `${meeting.preferredDate} at ${meeting.preferredTime}`;
+  const where =
+    meeting.type === 'online'
+      ? `Online via ${meeting.platform || 'video call'}`
+      : meeting.type === 'in-person'
+      ? `In person${meeting.locationName ? ` at ${meeting.locationName}` : ''}${meeting.locationAddress ? `, ${meeting.locationAddress}` : ''}`
+      : `Phone callback${meeting.timezone ? ` (${meeting.timezone})` : ''}`;
+
+  const detailsHtml = `
+    <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Date &amp; time</td><td style="padding: 12px 16px; color: #dbf72c; font-weight: 600; border-bottom: 1px solid #2a3040;">${when}</td></tr>
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Format</td><td style="padding: 12px 16px; color: #e5e7eb; border-bottom: 1px solid #2a3040;">${where}</td></tr>
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Name</td><td style="padding: 12px 16px; color: #e5e7eb; border-bottom: 1px solid #2a3040;">${meeting.name}</td></tr>
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Email</td><td style="padding: 12px 16px; color: #e5e7eb; border-bottom: 1px solid #2a3040;">${meeting.email}</td></tr>
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;${meeting.message ? ' border-bottom: 1px solid #2a3040;' : ''}">Phone</td><td style="padding: 12px 16px; color: #e5e7eb;${meeting.message ? ' border-bottom: 1px solid #2a3040;' : ''}">${meeting.phone}</td></tr>
+      ${meeting.message ? `<tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; vertical-align: top;">Notes</td><td style="padding: 12px 16px; color: #e5e7eb;">${meeting.message}</td></tr>` : ''}
+    </table>`;
+
+  // Calendar artefacts: a Google Calendar deep-link plus an .ics attachment
+  // (covers Apple Calendar, Outlook, etc.). Meetings default to 1 hour.
+  const toStamp = (date: Date) =>
+    `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}${String(date.getMinutes()).padStart(2, '0')}00`;
+  const startDate = new Date(`${meeting.preferredDate}T${meeting.preferredTime}:00`);
+  const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+  const startStamp = toStamp(startDate);
+  const endStamp = toStamp(endDate);
+
+  const summary = `Meeting with Tobias — We Are LYNKS`;
+  const gcalUrl =
+    `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+    `&text=${encodeURIComponent(summary)}` +
+    `&dates=${startStamp}/${endStamp}` +
+    `&details=${encodeURIComponent(`${where}${meeting.message ? `\n\nNotes: ${meeting.message}` : ''}`)}` +
+    `&location=${encodeURIComponent(meeting.type === 'in-person' ? `${meeting.locationName || ''} ${meeting.locationAddress || ''}`.trim() : where)}`;
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//We Are LYNKS//Meeting Confirmation//EN',
+    'BEGIN:VEVENT',
+    `UID:meeting-${startStamp}-${meeting.email}@wearelynks.com`,
+    `DTSTAMP:${toStamp(new Date())}`,
+    `DTSTART:${startStamp}`,
+    `DTEND:${endStamp}`,
+    `SUMMARY:${summary}`,
+    `DESCRIPTION:${where}`,
+    `LOCATION:${meeting.type === 'in-person' ? `${meeting.locationName || ''} ${meeting.locationAddress || ''}`.trim() : where}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  const addToCalendarHtml = `
+    <div style="margin: 24px 0; text-align: center;">
+      <a href="${gcalUrl}" style="display: inline-block; background: #dbf72c; color: #0c0f17; padding: 14px 32px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px;">
+        Add to Calendar
+      </a>
+      <p style="margin: 10px 0 0; color: #6b7280; font-size: 12px;">
+        Opens Google Calendar &mdash; or open the attached meeting.ics for Apple Calendar / Outlook
+      </p>
+    </div>`;
+
+  // Customer confirmation — failures here surface to the caller
+  const { error } = await getResend().emails.send({
+    from: fromEmail,
+    to: meeting.email,
+    replyTo: 'support@wearelynks.com',
+    subject: 'Your We Are LYNKS meeting is confirmed',
+    attachments: [
+      {
+        filename: 'meeting.ics',
+        content: Buffer.from(ics).toString('base64'),
+      },
+    ],
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Meeting confirmed</h2>
+        <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${meeting.name},</p>
+        <p style="margin: 0; color: #9ca3af;">Your meeting with Tobias from We Are LYNKS has been confirmed:</p>
+        ${detailsHtml}
+        ${addToCalendarHtml}
+        <p style="margin: 0; color: #9ca3af;">If you need to reschedule, just reply to this email.</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">&mdash; Tobias, We Are LYNKS</p>
+        ${customerContactFooter}
+    `),
+  });
+
+  if (error) {
+    throw new Error('Customer confirmation email failed');
+  }
+
+  // Internal notification — logged but doesn't fail the booking
+  const { error: internalError } = await getResend().emails.send({
+    from: fromEmail,
+    to: 'support@wearelynks.com',
+    replyTo: meeting.email,
+    subject: `Meeting confirmed: ${meeting.name} — ${when}`,
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Meeting booked &amp; confirmed</h2>
+        <p style="margin: 0; color: #9ca3af;">A confirmation email has been sent to the customer.</p>
+        ${detailsHtml}
+    `),
+  });
+
+  if (internalError) {
+    console.error('Failed to send internal meeting notification:', internalError);
   }
 }
 
@@ -32,11 +197,11 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string) {
   await getResend().emails.send({
     from: fromEmail,
     to,
-    subject: 'Reset your LYNKS admin password',
+    subject: 'Reset your We Are LYNKS admin password',
     html: `
       <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
         <h2>Reset your password</h2>
-        <p>We received a request to reset the password for your LYNKS admin account.</p>
+        <p>We received a request to reset the password for your We Are LYNKS admin account.</p>
         <p>
           <a href="${resetUrl}" style="display: inline-block; background: #dbf72c; color: #0c0f17; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
             Reset Password

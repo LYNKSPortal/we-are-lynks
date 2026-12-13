@@ -25,18 +25,25 @@ export default function TrustpilotWidget({
   if (!businessUnitId) {
     const reviews = [
       {
+        initials: 'SC',
+        name: 'Steve Christie',
+        meta: '(Creg Ny Baa)',
+        title: 'We used LYNKS for our new website',
+        body: 'We used LYNKS for our new website and we couldn’t be happier with the new look, the speed of which everything was done and the extremely personal service we got from Tobias. He was there to answer every query or update anything we needed and the excellent service continues afterwards.',
+      },
+      {
+        initials: 'AK',
+        name: 'Aalish Kissack',
+        meta: '(Invistaff)',
+        title: 'Tobias designed the website for Invistaff',
+        body: 'Tobias designed the website for Invistaff and I couldn’t be happier with it. He was quick to respond every time I got in touch, and any changes I asked for were turned around fast. That included the times I changed my mind and asked him to put things back the way they were. He never made me feel like a nuisance for it, which says a lot about his patience.\n\nHe’s a really talented designer. He took what I had in my head and turned it into something that actually looks and feels like my business.\n\nHe’s an absolute pleasure to work with, and I’ll be recommending him to anyone who needs a website. Thanks Tobias!',
+      },
+      {
         initials: 'WS',
         name: 'Philip Littlejohns',
         meta: '(Western Swimming Pools)',
         title: 'Exceeded expectations',
         body: 'Understood our needs, delivered exactly what we were looking for and, in fact, exceeded expectations. Would highly recommend!',
-      },
-      {
-        initials: 'KQ',
-        name: 'Kevin Quirk',
-        meta: '(AI Brdige Solutions)',
-        title: 'Outstanding Experience from Start to Finish',
-        body: 'Working with Lynks has been one of the best decisions we’ve made for our business. From the beginning, the team took the time to understand our goals, challenges, and vision, and they went above and beyond to support us every step of the way.\n\nTheir professionalism, communication, and dedication have been exceptional, and they have genuinely made a positive impact on our business growth and operations. Nothing ever felt like too much trouble, and their expertise and guidance gave us confidence throughout the process.\n\nIf you’re looking for a company that truly cares about its clients and delivers real value, I would highly recommend them. Thank you to the whole team for everything you’ve done for us.',
       },
       {
         initials: 'DL',

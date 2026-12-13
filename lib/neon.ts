@@ -1,8 +1,7 @@
 import { Pool, type QueryResultRow } from 'pg';
 
-// Separate connection pool for the Neon-hosted admin auth database
-// (password reset tokens, etc.) — kept independent from the main
-// RDS-backed `sql` helper in lib/db.ts.
+// Shared connection pool for the Neon-hosted database. Used directly by
+// `neonSql` and re-exported as `sql` from lib/db.ts for all app queries.
 //
 // The pool is created lazily (on first query) rather than at module
 // load time, so importing this module doesn't throw during Next.js's

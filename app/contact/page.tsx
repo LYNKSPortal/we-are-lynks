@@ -86,7 +86,7 @@ export default function Contact() {
     <div className="min-h-screen bg-[#0c0f17]">
       <section className="relative bg-[#0c0f17] text-white py-32 pt-56 border-b border-gray-800 overflow-hidden">
         <div className="absolute inset-0 w-full h-full overflow-hidden">
-          <HeroVideo playbackId="ZIXHiVIQRFw7C1Z1cWDDV585JpCX4AO702hn4j4NDpxQ" />
+          <HeroVideo playbackId="R02oMQdSJTEZt300TrIL00Qghn3O6S02a01dv5f5AcFt4vZA" />
           <div className="absolute inset-0 bg-black/60"></div>
         </div>
         
@@ -234,7 +234,7 @@ export default function Contact() {
 
               <div className="bg-gray-900 rounded-2xl p-8 border border-gray-800">
                 <h3 className="text-2xl font-bold text-white mb-4">
-                  Why Choose LYNKS?
+                  Why Choose We Are LYNKS?
                 </h3>
                 <ul className="space-y-3 text-gray-400">
                   <li className="flex items-start gap-2">

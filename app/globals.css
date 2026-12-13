@@ -93,3 +93,60 @@ h1, h2, h3, h4, h5, h6 {
     display: none !important;
   }
 }
+
+/* ===== Admin light mode =====
+   Remaps the hardcoded dark utility classes to a light palette
+   when .admin-light is set on the admin layout wrapper. */
+.admin-light {
+  background-color: #f3f5f8 !important;
+}
+
+.admin-light .bg-gray-900,
+.admin-light .bg-gray-900\/50,
+.admin-light .bg-\[\#151924\] {
+  background-color: #ffffff;
+}
+
+.admin-light .bg-gray-800,
+.admin-light .bg-gray-800\/60,
+.admin-light .bg-gray-800\/50,
+.admin-light .bg-gray-800\/30 {
+  background-color: #f1f4f8;
+}
+
+.admin-light .border-gray-800,
+.admin-light .border-gray-700 {
+  border-color: #dfe5ec;
+}
+
+.admin-light .divide-gray-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e5e7eb;
+}
+
+.admin-light .text-white {
+  color: #111827;
+}
+
+.admin-light .text-gray-300 {
+  color: #374151;
+}
+
+.admin-light .text-gray-400 {
+  color: #4b5563;
+}
+
+.admin-light .text-gray-500 {
+  color: #6b7280;
+}
+
+.admin-light .hover\:bg-gray-800:hover {
+  background-color: #eef1f5;
+}
+
+.admin-light .hover\:text-white:hover {
+  color: #111827;
+}
+
+.admin-light ::placeholder {
+  color: #9ca3af;
+}

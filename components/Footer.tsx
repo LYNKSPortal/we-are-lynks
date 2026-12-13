@@ -47,7 +47,7 @@ export default function Footer() {
             <div className="mb-4 flex justify-center">
               <Image
                 src="/new-logo.png"
-                alt="LYNKS Logo"
+                alt="We Are LYNKS Logo"
                 width={3000}
                 height={825}
                 className="h-auto w-[300px]"
@@ -129,6 +129,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li><Link href="/" className="hover:text-[#dbf72c] transition-colors">Homepage</Link></li>
               <li><Link href="/services" className="hover:text-[#dbf72c] transition-colors">Our Services</Link></li>
+              <li><Link href="/portfolio" className="hover:text-[#dbf72c] transition-colors">Portfolio</Link></li>
               <li><Link href="/about" className="hover:text-[#dbf72c] transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-[#dbf72c] transition-colors">Contact Us</Link></li>
               <li><Link href="/quote" className="hover:text-[#dbf72c] transition-colors">Get a Quote</Link></li>

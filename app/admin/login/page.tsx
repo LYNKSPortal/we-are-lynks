@@ -42,13 +42,13 @@ export default function AdminLogin() {
         <div className="text-center mb-8">
           <Image
             src="/logo-light-version.png"
-            alt="LYNKS Logo"
+            alt="We Are LYNKS Logo"
             width={200}
             height={67}
             className="mx-auto mb-4"
           />
           <h1 className="text-3xl font-bold text-white mb-2">Admin Login</h1>
-          <p className="text-gray-400">Access the LYNKS admin dashboard</p>
+          <p className="text-gray-400">Access the We Are LYNKS admin dashboard</p>
         </div>
 
         <div className="bg-gray-900/50 rounded-2xl p-8 border border-gray-800">
