@@ -37,7 +37,8 @@ export async function POST(request: NextRequest) {
       VALUES (${admin.id}, ${tokenHash}, ${expiresAt.toISOString()})
     `;
 
-    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const baseUrl = process.env.SITE_URL
+      || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : 'https://www.wearelynks.com');
     const resetUrl = `${baseUrl}/admin/reset-password?token=${rawToken}`;
 
     await sendPasswordResetEmail(admin.email, resetUrl);
