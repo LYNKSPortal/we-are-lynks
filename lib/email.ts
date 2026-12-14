@@ -230,6 +230,72 @@ export async function sendMeetingConfirmationEmail(meeting: {
   }
 }
 
+export async function sendMeetingReminderEmail(meeting: {
+  name: string;
+  email: string;
+  phone?: string | null;
+  type: string;
+  platform?: string | null;
+  timezone?: string | null;
+  locationName?: string | null;
+  locationAddress?: string | null;
+  preferredDate: string;
+  preferredTime: string;
+}) {
+  const when = `${meeting.preferredDate} at ${meeting.preferredTime}`;
+  const where =
+    meeting.type === 'online'
+      ? `Online via ${meeting.platform || 'video call'}`
+      : meeting.type === 'in-person'
+      ? `In person${meeting.locationName ? ` at ${meeting.locationName}` : ''}${meeting.locationAddress ? `, ${meeting.locationAddress}` : ''}`
+      : `Phone callback${meeting.timezone ? ` (${meeting.timezone})` : ''}`;
+
+  const detailsHtml = `
+    <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Date &amp; time</td><td style="padding: 12px 16px; color: #dbf72c; font-weight: 600; border-bottom: 1px solid #2a3040;">${when}</td></tr>
+      <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;${meeting.type === 'in-person' ? ' border-bottom: 1px solid #2a3040;' : ''}">Format</td><td style="padding: 12px 16px; color: #e5e7eb;${meeting.type === 'in-person' ? ' border-bottom: 1px solid #2a3040;' : ''}">${where}</td></tr>
+      ${meeting.type === 'in-person' ? `<tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;">Location</td><td style="padding: 12px 16px; color: #e5e7eb;">${esc([meeting.locationName, meeting.locationAddress].filter(Boolean).join(', '))}</td></tr>` : ''}
+    </table>`;
+
+  // Customer reminder — failures surface to the caller
+  const { error } = await getResend().emails.send({
+    from: fromEmail,
+    to: meeting.email,
+    replyTo: 'support@wearelynks.com',
+    subject: 'Reminder: your We Are LYNKS meeting is in 2 hours',
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Meeting reminder</h2>
+        <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(meeting.name)},</p>
+        <p style="margin: 0; color: #9ca3af;">Just a reminder that your meeting with Tobias from We Are LYNKS is in <strong style="color: #dbf72c;">2 hours</strong>:</p>
+        ${detailsHtml}
+        <p style="margin: 0; color: #9ca3af;">If you need to reschedule, just reply to this email.</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">&mdash; Tobias, We Are LYNKS</p>
+        ${customerContactFooter}
+    `),
+  });
+
+  if (error) {
+    throw new Error('Customer reminder email failed');
+  }
+
+  // Internal reminder — logged but doesn't fail the job
+  const { error: internalError } = await getResend().emails.send({
+    from: fromEmail,
+    to: 'support@wearelynks.com',
+    replyTo: meeting.email,
+    subject: `Reminder: meeting with ${meeting.name} in 2 hours`,
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Meeting in 2 hours</h2>
+        <p style="margin: 0; color: #9ca3af;">Reminder &mdash; your meeting with ${esc(meeting.name)} starts in 2 hours:</p>
+        ${detailsHtml}
+    `),
+  });
+
+  if (internalError) {
+    console.error('Failed to send internal meeting reminder:', internalError);
+  }
+}
+
 export async function sendSubmissionAutoReply({ name, email, kind }: { name: string; email: string; kind: 'enquiry' | 'quote' | 'meeting' | 'newsletter' }) {
   const intros: Record<typeof kind, { title: string; body: string }> = {
     enquiry: {

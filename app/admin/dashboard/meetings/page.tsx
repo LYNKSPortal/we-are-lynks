@@ -3,6 +3,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Trash2, Plus, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 
+interface ContactOption {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+}
+
 interface Meeting {
   id: number;
   type: string;
@@ -76,6 +84,7 @@ export default function MeetingsPage() {
   const [showPast, setShowPast] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [contacts, setContacts] = useState<ContactOption[]>([]);
   const [calMonth, setCalMonth] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -83,6 +92,10 @@ export default function MeetingsPage() {
 
   useEffect(() => {
     fetchMeetings();
+    fetch('/api/admin/contacts')
+      .then((r) => r.json())
+      .then((d) => setContacts(d.data || []))
+      .catch(() => {});
   }, []);
 
   const fetchMeetings = async () => {
@@ -423,10 +436,29 @@ export default function MeetingsPage() {
                       <label className="text-sm text-gray-400 block mb-1">Name</label>
                       <input
                         type="text"
+                        list="meeting-contact-suggestions"
                         value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        onChange={(e) => {
+                          const name = e.target.value;
+                          const match = contacts.find((c) => c.name.toLowerCase() === name.toLowerCase());
+                          setForm({
+                            ...form,
+                            name,
+                            ...(match
+                              ? { email: match.email || form.email, phone: match.phone || form.phone }
+                              : {}),
+                          });
+                        }}
+                        placeholder="Start typing to search contacts"
                         className="w-full px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:border-[#dbf72c]"
                       />
+                      <datalist id="meeting-contact-suggestions">
+                        {contacts.map((c) => (
+                          <option key={c.id} value={c.name}>
+                            {c.email}{c.company ? ` — ${c.company}` : ''}
+                          </option>
+                        ))}
+                      </datalist>
                     </div>
                     <div>
                       <label className="text-sm text-gray-400 block mb-1">Email</label>

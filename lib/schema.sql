@@ -11,9 +11,13 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
 CREATE TABLE IF NOT EXISTS contact_submissions (
   id SERIAL PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
+  first_name VARCHAR(255),
+  last_name VARCHAR(255),
   email VARCHAR(255) NOT NULL,
   phone VARCHAR(50),
   company VARCHAR(255),
+  trade_name VARCHAR(255),
+  business_type VARCHAR(255),
   message TEXT NOT NULL,
   address TEXT,
   emails TEXT[] DEFAULT '{}',

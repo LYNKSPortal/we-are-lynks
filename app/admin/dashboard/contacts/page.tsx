@@ -6,9 +6,13 @@ import { Trash2, Plus, X } from 'lucide-react';
 interface Contact {
   id: number;
   name: string;
+  first_name: string | null;
+  last_name: string | null;
   email: string;
   phone: string | null;
   company: string | null;
+  trade_name: string | null;
+  business_type: string | null;
   address: string | null;
   emails: string[];
   phones: string[];
@@ -18,10 +22,13 @@ interface Contact {
 }
 
 type ContactForm = {
-  name: string;
+  first_name: string;
+  last_name: string;
   email: string;
   phone: string;
   company: string;
+  trade_name: string;
+  business_type: string;
   address: string;
   emails: string[];
   phones: string[];
@@ -30,10 +37,13 @@ type ContactForm = {
 };
 
 const emptyForm: ContactForm = {
-  name: '',
+  first_name: '',
+  last_name: '',
   email: '',
   phone: '',
   company: '',
+  trade_name: '',
+  business_type: '',
   address: '',
   emails: [],
   phones: [],
@@ -69,11 +79,15 @@ export default function ContactsPage() {
   const selectContact = (contact: Contact) => {
     setIsCreating(false);
     setSelectedId(contact.id);
+    const spaceIdx = contact.name.indexOf(' ');
     setForm({
-      name: contact.name,
+      first_name: contact.first_name || (spaceIdx === -1 ? contact.name : contact.name.slice(0, spaceIdx)),
+      last_name: contact.last_name || (spaceIdx === -1 ? '' : contact.name.slice(spaceIdx + 1).trim()),
       email: contact.email,
       phone: contact.phone || '',
       company: contact.company || '',
+      trade_name: contact.trade_name || '',
+      business_type: contact.business_type || '',
       address: contact.address || '',
       emails: contact.emails?.length ? contact.emails : [contact.email],
       phones: contact.phones?.length ? contact.phones : contact.phone ? [contact.phone] : [],
@@ -97,8 +111,8 @@ export default function ContactsPage() {
   };
 
   const handleSave = async () => {
-    if (!form.name.trim() || !form.email.trim()) {
-      setError('Name and email are required.');
+    if (!form.first_name.trim() || !form.email.trim()) {
+      setError('First name and email are required.');
       return;
     }
 
@@ -185,6 +199,7 @@ export default function ContactsPage() {
                         <div className="text-white font-medium">{contact.name}</div>
                         <div className="text-gray-400 text-sm">{contact.email}</div>
                         {contact.company && <div className="text-gray-500 text-xs">{contact.company}</div>}
+                        {contact.trade_name && <div className="text-[#dbf72c]/70 text-xs">{contact.trade_name}</div>}
                       </td>
                       <td className="px-4 py-3 text-gray-300 text-sm">{contact.phone || '—'}</td>
                       <td className="px-4 py-3 text-right">
@@ -215,14 +230,25 @@ export default function ContactsPage() {
                   </button>
                 </div>
                 <div className="space-y-4">
-                  <div>
-                    <label className="text-sm text-gray-400 block mb-1">Name *</label>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className={inputClass}
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-sm text-gray-400 block mb-1">First Name *</label>
+                      <input
+                        type="text"
+                        value={form.first_name}
+                        onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-400 block mb-1">Last Name</label>
+                      <input
+                        type="text"
+                        value={form.last_name}
+                        onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+                        className={inputClass}
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="text-sm text-gray-400 block mb-1">Email *</label>
@@ -285,11 +311,30 @@ export default function ContactsPage() {
                     </div>
                   )}
                   <div>
-                    <label className="text-sm text-gray-400 block mb-1">Company</label>
+                    <label className="text-sm text-gray-400 block mb-1">Company or Sole Trader Name</label>
                     <input
                       type="text"
                       value={form.company}
                       onChange={(e) => setForm({ ...form, company: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm text-gray-400 block mb-1">Trade Name</label>
+                    <input
+                      type="text"
+                      value={form.trade_name}
+                      onChange={(e) => setForm({ ...form, trade_name: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm text-gray-400 block mb-1">Business Type</label>
+                    <input
+                      type="text"
+                      value={form.business_type}
+                      onChange={(e) => setForm({ ...form, business_type: e.target.value })}
+                      placeholder="e.g. Restaurant, Driving School, Trades"
                       className={inputClass}
                     />
                   </div>

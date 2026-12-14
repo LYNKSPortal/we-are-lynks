@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { sendMeetingConfirmationEmail } from '@/lib/email';
 import { upsertContact, logQuery } from '@/lib/contacts';
+import { sendDueMeetingReminders } from '@/lib/reminders';
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,6 +13,10 @@ export async function GET(request: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    // Belt-and-braces fallback: the Vercel cron hits the same check, but
+    // opening the meetings dashboard also fires any reminders that are due.
+    sendDueMeetingReminders().catch((err) => console.error('Reminder check failed:', err));
 
     const meetings = await sql`
       SELECT id, type, name, email, phone, platform, timezone, location_name, location_address,
