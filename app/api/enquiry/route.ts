@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendWebsiteFormEmail } from '@/lib/email';
+import { upsertContact } from '@/lib/contacts';
 
 const forms = {
   contact: {
@@ -51,6 +52,17 @@ export async function POST(request: Request) {
   }
 
   try {
+    try {
+      await upsertContact({
+        name: fields.Name,
+        email: fields.Email,
+        phone: fields.Phone || null,
+        company: fields.Company || null,
+        source: `${form.subject.toLowerCase()} form`,
+      });
+    } catch (err) {
+      console.error('Contact upsert failed:', err);
+    }
     await sendWebsiteFormEmail(form.subject, fields.Email, fields);
     return NextResponse.json({ message: 'Your request has been sent successfully. We will be in touch shortly.' });
   } catch (err) {

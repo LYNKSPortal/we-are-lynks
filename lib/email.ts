@@ -14,13 +14,34 @@ function getResend(): Resend {
 
 const fromEmail = process.env.RESEND_FROM_EMAIL || 'We Are LYNKS Admin <support@wearelynks.com>';
 
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 export async function sendWebsiteFormEmail(subject: string, replyTo: string, fields: Record<string, string>) {
+  const entries = Object.entries(fields);
+  const rows = entries
+    .map(([label, value], i) => {
+      const border = i < entries.length - 1 ? ' border-bottom: 1px solid #2a3040;' : '';
+      return `<tr>
+        <td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;${border} vertical-align: top; white-space: nowrap;">${esc(label)}</td>
+        <td style="padding: 12px 16px; color: #e5e7eb;${border} white-space: pre-wrap;">${esc(value || 'Not provided')}</td>
+      </tr>`;
+    })
+    .join('');
+
   const { data, error } = await getResend().emails.send({
     from: fromEmail,
     to: 'support@wearelynks.com',
     replyTo,
     subject: `We Are LYNKS website: ${subject}`,
-    text: Object.entries(fields).map(([label, value]) => `${label}: ${value || 'Not provided'}`).join('\n\n'),
+    text: entries.map(([label, value]) => `${label}: ${value || 'Not provided'}`).join('\n\n'),
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">${esc(subject)}</h2>
+        <p style="margin: 0; color: #9ca3af;">New submission from the website &mdash; hit reply to respond to the sender directly.</p>
+        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+          ${rows}
+        </table>
+    `),
   });
 
   if (error || !data?.id) {
@@ -198,17 +219,15 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string) {
     from: fromEmail,
     to,
     subject: 'Reset your We Are LYNKS admin password',
-    html: `
-      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-        <h2>Reset your password</h2>
-        <p>We received a request to reset the password for your We Are LYNKS admin account.</p>
-        <p>
-          <a href="${resetUrl}" style="display: inline-block; background: #dbf72c; color: #0c0f17; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Reset your password</h2>
+        <p style="margin: 0 0 20px; color: #9ca3af;">We received a request to reset the password for your We Are LYNKS admin account.</p>
+        <div style="margin: 24px 0; text-align: center;">
+          <a href="${resetUrl}" style="display: inline-block; background: #dbf72c; color: #0c0f17; padding: 14px 32px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px;">
             Reset Password
           </a>
-        </p>
-        <p>This link will expire in 1 hour. If you didn't request this, you can safely ignore this email.</p>
-      </div>
-    `,
+        </div>
+        <p style="margin: 0; color: #9ca3af;">This link will expire in 1 hour. If you didn't request this, you can safely ignore this email.</p>
+    `),
   });
 }

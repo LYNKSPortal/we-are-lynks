@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { sendMeetingConfirmationEmail } from '@/lib/email';
+import { upsertContact } from '@/lib/contacts';
 
 export async function GET(request: NextRequest) {
   try {
@@ -58,6 +59,8 @@ export async function POST(request: NextRequest) {
       )
     `;
 
+    await upsertContact({ name, email, phone, source: 'meeting booking' });
+
     if (sendEmail) {
       await sendMeetingConfirmationEmail({
         name, email, phone, type, platform, timezone, locationName, locationAddress, preferredDate, preferredTime, message,
@@ -105,6 +108,10 @@ export async function PATCH(request: NextRequest) {
         status = ${status}
       WHERE id = ${id}
     `;
+
+    if (name && email) {
+      await upsertContact({ name, email, phone, source: 'meeting booking' });
+    }
 
     if (sendEmail && status === 'confirmed') {
       await sendMeetingConfirmationEmail({

@@ -86,6 +86,14 @@ const fmtDate = (d: string | null | undefined) => {
 const docTotal = (items: LineItem[]) =>
   items.reduce((s, i) => s + (Number(i.quantity) || 0) * (Number(i.unit_price) || 0), 0);
 
+interface ContactOption {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+}
+
 const statusColors: Record<string, string> = {
   draft: 'bg-gray-400/10 text-gray-400',
   sent: 'bg-blue-400/10 text-blue-400',
@@ -264,9 +272,14 @@ export default function InvoicesPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [contacts, setContacts] = useState<ContactOption[]>([]);
 
   useEffect(() => {
     fetchDocs();
+    fetch('/api/admin/contacts')
+      .then((r) => r.json())
+      .then((d) => setContacts(d.data || []))
+      .catch(() => {});
   }, []);
 
   const fetchDocs = async () => {
@@ -549,10 +562,33 @@ export default function InvoicesPage() {
                     <label className="text-xs text-gray-500 block mb-1">Client name *</label>
                     <input
                       type="text"
+                      list="contact-suggestions"
                       value={form.clientName}
-                      onChange={(e) => setForm({ ...form, clientName: e.target.value })}
+                      onChange={(e) => {
+                        const name = e.target.value;
+                        const match = contacts.find((c) => c.name.toLowerCase() === name.toLowerCase());
+                        setForm({
+                          ...form,
+                          clientName: name,
+                          ...(match
+                            ? {
+                                clientEmail: match.email || form.clientEmail,
+                                clientPhone: match.phone || form.clientPhone,
+                                company: match.company || form.company,
+                              }
+                            : {}),
+                        });
+                      }}
+                      placeholder="Start typing to search saved contacts"
                       className="w-full px-4 py-2.5 rounded-lg bg-gray-800/60 border border-gray-700 text-white focus:outline-none focus:border-[#dbf72c]"
                     />
+                    <datalist id="contact-suggestions">
+                      {contacts.map((c) => (
+                        <option key={c.id} value={c.name}>
+                          {c.email}{c.company ? ` — ${c.company}` : ''}
+                        </option>
+                      ))}
+                    </datalist>
                   </div>
                   <div>
                     <label className="text-xs text-gray-500 block mb-1">Company</label>
