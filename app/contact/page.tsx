@@ -6,8 +6,10 @@ import HeroVideo from '@/components/HeroVideo';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
+    phone: '',
     company: '',
     service: '',
     message: '',
@@ -25,13 +27,13 @@ export default function Contact() {
       const response = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'contact', ...formData }),
+        body: JSON.stringify({ type: 'contact', ...formData, name: `${formData.firstName} ${formData.lastName}`.trim() }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to send your message. Please try again.');
       setStatus('success');
       setFeedback(data.message);
-      setFormData({ name: '', email: '', company: '', service: '', message: '' });
+      setFormData({ firstName: '', lastName: '', email: '', phone: '', company: '', service: '', message: '' });
     } catch (error) {
       setStatus('error');
       setFeedback(error instanceof Error ? error.message : 'Unable to send your message. Please try again.');
@@ -111,20 +113,38 @@ export default function Contact() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                        Your Name *
+                      <label htmlFor="firstName" className="block text-sm font-medium text-gray-300 mb-2">
+                        First Name *
                       </label>
                       <input
                         type="text"
-                        id="name"
-                        name="name"
+                        id="firstName"
+                        name="firstName"
                         required
-                        value={formData.name}
+                        value={formData.firstName}
                         onChange={handleChange}
                         className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                        placeholder="John Doe"
+                        placeholder="John"
                       />
                     </div>
+                    <div>
+                      <label htmlFor="lastName" className="block text-sm font-medium text-gray-300 mb-2">
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        required
+                        value={formData.lastName}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        placeholder="Doe"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
                         Email Address *
@@ -140,12 +160,26 @@ export default function Contact() {
                         placeholder="john@example.com"
                       />
                     </div>
+                    <div>
+                      <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-2">
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        placeholder="+44 7624 000000"
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="company" className="block text-sm font-medium text-gray-300 mb-2">
-                        Company Name
+                        Company or Brand Name
                       </label>
                       <input
                         type="text"
@@ -154,7 +188,7 @@ export default function Contact() {
                         value={formData.company}
                         onChange={handleChange}
                         className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                        placeholder="Your Company"
+                        placeholder="Your Company or Brand"
                       />
                     </div>
                     <div>

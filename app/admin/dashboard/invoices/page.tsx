@@ -92,6 +92,7 @@ interface ContactOption {
   email: string;
   phone: string | null;
   company: string | null;
+  address: string | null;
 }
 
 const statusColors: Record<string, string> = {
@@ -575,6 +576,7 @@ export default function InvoicesPage() {
                                 clientEmail: match.email || form.clientEmail,
                                 clientPhone: match.phone || form.clientPhone,
                                 company: match.company || form.company,
+                                address: match.address || form.address,
                               }
                             : {}),
                         });

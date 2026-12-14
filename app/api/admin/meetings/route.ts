@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { sendMeetingConfirmationEmail } from '@/lib/email';
-import { upsertContact } from '@/lib/contacts';
+import { upsertContact, logQuery } from '@/lib/contacts';
 
 export async function GET(request: NextRequest) {
   try {
@@ -60,6 +60,15 @@ export async function POST(request: NextRequest) {
     `;
 
     await upsertContact({ name, email, phone, source: 'meeting booking' });
+    await logQuery({
+      type: `meeting-${type}`,
+      name, email, phone,
+      payload: {
+        Type: type, Platform: platform || '', Timezone: timezone || '',
+        Location: [locationName, locationAddress].filter(Boolean).join(', '),
+        'Preferred date': preferredDate, 'Preferred time': preferredTime, Message: message || '',
+      },
+    });
 
     if (sendEmail) {
       await sendMeetingConfirmationEmail({

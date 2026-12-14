@@ -52,26 +52,42 @@ export async function sendWebsiteFormEmail(subject: string, replyTo: string, fie
 const LYNKS_LOGO_URL = 'https://www.wearelynks.com/new-logo.png';
 
 function brandedEmailShell(content: string) {
-  return `
-    <div style="font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #0c0f17; padding: 40px 16px;">
-      <div style="max-width: 800px; margin: 0 auto; background-color: #151924; border: 1px solid #2a3040; border-radius: 16px; overflow: hidden;">
-        <div style="background-color: #0c0f17; padding: 28px 32px; border-bottom: 1px solid #2a3040;">
-          <img src="${LYNKS_LOGO_URL}" alt="We Are LYNKS" width="250" style="display: block; height: auto;" />
-        </div>
-        <div style="padding: 32px; color: #e5e7eb;">
-          ${content}
-        </div>
-        <div style="padding: 20px 32px; border-top: 1px solid #2a3040; color: #6b7280; font-size: 12px;">
-          We Are LYNKS &mdash; <a href="mailto:support@wearelynks.com" style="color: #dbf72c; text-decoration: none;">support@wearelynks.com</a>
-        </div>
-      </div>
-      <div style="max-width: 800px; margin: 16px auto 0; padding: 0 8px; color: #4b5563; font-size: 11px; line-height: 1.6; text-align: center;">
-        &copy; 2026 We Are LYNKS. All rights reserved. Proud Manx Business.<br/>
-        We Are LYNKS is a trading name of YELLOWBUSH LIMITED, a company incorporated in the Isle of Man under the Companies Acts 1931&ndash;2004 (Company No. 132894C). Registered Office: Unit 02, Hills Meadow Industrial Estate, Peel Road, Douglas, IM1 5EA, Isle of Man.<br/>
-        <a href="https://www.wearelynks.com/terms" style="color: #4b5563;">Terms &amp; Conditions</a> &middot;
-        <a href="https://www.wearelynks.com/privacy" style="color: #4b5563;">Privacy Policy</a>
-      </div>
-    </div>`;
+  return `<!DOCTYPE html>
+<html><body style="margin: 0; padding: 0; background-color: #0c0f17;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0c0f17" style="background-color: #0c0f17;">
+      <tr>
+        <td align="center" bgcolor="#0c0f17" style="padding: 40px 16px; font-family: 'Helvetica Neue', Arial, sans-serif;">
+          <table role="presentation" width="800" cellpadding="0" cellspacing="0" border="0" bgcolor="#151924" style="max-width: 800px; width: 100%; background-color: #151924; border: 1px solid #2a3040; border-radius: 16px;">
+            <tr>
+              <td bgcolor="#0c0f17" style="background-color: #0c0f17; padding: 28px 32px; border-bottom: 1px solid #2a3040; border-radius: 16px 16px 0 0;">
+                <img src="${LYNKS_LOGO_URL}" alt="We Are LYNKS" width="250" style="display: block; height: auto;" />
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#151924" style="background-color: #151924; padding: 32px; color: #e5e7eb;">
+                ${content}
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#151924" style="background-color: #151924; padding: 20px 32px; border-top: 1px solid #2a3040; color: #6b7280; font-size: 12px; border-radius: 0 0 16px 16px;">
+                We Are LYNKS &mdash; <a href="mailto:support@wearelynks.com" style="color: #dbf72c; text-decoration: none;">support@wearelynks.com</a>
+              </td>
+            </tr>
+          </table>
+          <table role="presentation" width="800" cellpadding="0" cellspacing="0" border="0" style="max-width: 800px; width: 100%;">
+            <tr>
+              <td bgcolor="#0c0f17" align="center" style="background-color: #0c0f17; padding: 16px 8px 0; color: #4b5563; font-size: 11px; line-height: 1.6;">
+                &copy; 2026 We Are LYNKS. All rights reserved. Proud Manx Business.<br/>
+                We Are LYNKS is a trading name of YELLOWBUSH LIMITED, a company incorporated in the Isle of Man under the Companies Acts 1931&ndash;2004 (Company No. 132894C). Registered Office: Unit 02, Hills Meadow Industrial Estate, Peel Road, Douglas, IM1 5EA, Isle of Man.<br/>
+                <a href="https://www.wearelynks.com/terms" style="color: #4b5563;">Terms &amp; Conditions</a> &middot;
+                <a href="https://www.wearelynks.com/privacy" style="color: #4b5563;">Privacy Policy</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+</body></html>`;
 }
 
 const customerContactFooter = `
@@ -211,6 +227,46 @@ export async function sendMeetingConfirmationEmail(meeting: {
 
   if (internalError) {
     console.error('Failed to send internal meeting notification:', internalError);
+  }
+}
+
+export async function sendSubmissionAutoReply({ name, email, kind }: { name: string; email: string; kind: 'enquiry' | 'quote' | 'meeting' | 'newsletter' }) {
+  const intros: Record<typeof kind, { title: string; body: string }> = {
+    enquiry: {
+      title: 'Thanks for getting in touch',
+      body: 'We\u2019ve received your message and a member of our team will be in touch within 24\u201348 hours.',
+    },
+    quote: {
+      title: 'Thanks for your quote request',
+      body: 'We\u2019ve received your project details and a member of our team will be in touch within 24\u201348 hours.',
+    },
+    meeting: {
+      title: 'Thanks for requesting a meeting',
+      body: 'We\u2019ve received your meeting request and a member of our team will confirm the details with you within 24\u201348 hours.',
+    },
+    newsletter: {
+      title: 'You\u2019re on the list',
+      body: 'Thanks for subscribing to the We Are LYNKS newsletter. You\u2019ll hear from us with updates, insights and news.',
+    },
+  };
+  const copy = intros[kind];
+
+  const { error } = await getResend().emails.send({
+    from: fromEmail,
+    to: email,
+    replyTo: 'support@wearelynks.com',
+    subject: kind === 'newsletter' ? 'You\u2019re subscribed \u2014 We Are LYNKS' : 'We\u2019ve received your enquiry \u2014 We Are LYNKS',
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">${copy.title}</h2>
+        <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(name)},</p>
+        <p style="margin: 0; color: #9ca3af;">${copy.body}</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">&mdash; The We Are LYNKS Team</p>
+        ${customerContactFooter}
+    `),
+  });
+
+  if (error) {
+    console.error('Auto-reply email failed:', error);
   }
 }
 

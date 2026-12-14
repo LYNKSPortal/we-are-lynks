@@ -12,9 +12,9 @@ export async function GET(request: NextRequest) {
     }
 
     const contacts = await sql`
-      SELECT id, name, email, phone, company, message, submitted_at, status
+      SELECT id, name, email, phone, company, address, emails, phones, message, submitted_at, status
       FROM contact_submissions
-      ORDER BY submitted_at DESC
+      ORDER BY name ASC
     `;
 
     return NextResponse.json({ data: contacts }, { status: 200 });
@@ -22,6 +22,37 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching contacts:', error);
     return NextResponse.json(
       { error: 'Failed to fetch contacts' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { name, email, phone, company, address, message } = body;
+
+    if (!name || !email) {
+      return NextResponse.json({ error: 'Name and email are required' }, { status: 400 });
+    }
+
+    const rows = await sql`
+      INSERT INTO contact_submissions (name, email, phone, company, address, emails, phones, message, submitted_at, status)
+      VALUES (${name}, ${email}, ${phone || null}, ${company || null}, ${address || null}, ${[email]}, ${phone ? [phone] : []}, ${message || ''}, NOW(), 'new')
+      RETURNING id
+    `;
+
+    return NextResponse.json({ message: 'Contact created', id: rows[0].id }, { status: 201 });
+  } catch (error) {
+    console.error('Error creating contact:', error);
+    return NextResponse.json(
+      { error: 'Failed to create contact' },
       { status: 500 }
     );
   }
@@ -36,15 +67,27 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, status } = body;
+    const { id, name, email, phone, company, address, emails, phones, message, status } = body;
 
-    if (!id || !status) {
-      return NextResponse.json({ error: 'ID and status are required' }, { status: 400 });
+    if (!id) {
+      return NextResponse.json({ error: 'ID is required' }, { status: 400 });
     }
 
-    await sql`UPDATE contact_submissions SET status = ${status} WHERE id = ${id}`;
+    await sql`
+      UPDATE contact_submissions SET
+        name = ${name},
+        email = ${email},
+        phone = ${phone || null},
+        company = ${company || null},
+        address = ${address || null},
+        emails = ${emails || [email]},
+        phones = ${phones || (phone ? [phone] : [])},
+        message = ${message || ''},
+        status = ${status || 'new'}
+      WHERE id = ${id}
+    `;
 
-    return NextResponse.json({ message: 'Status updated successfully' }, { status: 200 });
+    return NextResponse.json({ message: 'Contact updated successfully' }, { status: 200 });
   } catch (error) {
     console.error('Error updating contact:', error);
     return NextResponse.json(

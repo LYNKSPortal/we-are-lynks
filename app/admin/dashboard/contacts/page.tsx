@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Trash2, Eye } from 'lucide-react';
+import { Trash2, Plus, X } from 'lucide-react';
 
 interface Contact {
   id: number;
@@ -9,15 +9,46 @@ interface Contact {
   email: string;
   phone: string | null;
   company: string | null;
+  address: string | null;
+  emails: string[];
+  phones: string[];
   message: string;
   submitted_at: string;
   status: string;
 }
 
+type ContactForm = {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  address: string;
+  emails: string[];
+  phones: string[];
+  message: string;
+  status: string;
+};
+
+const emptyForm: ContactForm = {
+  name: '',
+  email: '',
+  phone: '',
+  company: '',
+  address: '',
+  emails: [],
+  phones: [],
+  message: '',
+  status: 'new',
+};
+
 export default function ContactsPage() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [form, setForm] = useState<ContactForm>(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchContacts();
@@ -35,54 +66,99 @@ export default function ContactsPage() {
     }
   };
 
+  const selectContact = (contact: Contact) => {
+    setIsCreating(false);
+    setSelectedId(contact.id);
+    setForm({
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone || '',
+      company: contact.company || '',
+      address: contact.address || '',
+      emails: contact.emails?.length ? contact.emails : [contact.email],
+      phones: contact.phones?.length ? contact.phones : contact.phone ? [contact.phone] : [],
+      message: contact.message || '',
+      status: contact.status,
+    });
+    setError('');
+  };
+
+  const startCreating = () => {
+    setIsCreating(true);
+    setSelectedId(null);
+    setForm(emptyForm);
+    setError('');
+  };
+
+  const closePanel = () => {
+    setIsCreating(false);
+    setSelectedId(null);
+    setError('');
+  };
+
+  const handleSave = async () => {
+    if (!form.name.trim() || !form.email.trim()) {
+      setError('Name and email are required.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/admin/contacts', {
+        method: isCreating ? 'POST' : 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isCreating ? form : { id: selectedId, ...form }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error || 'Failed to save');
+      await fetchContacts();
+      closePanel();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDelete = async (id: number) => {
     if (!confirm('Are you sure you want to delete this contact?')) return;
 
     try {
-      const response = await fetch(`/api/admin/contacts?id=${id}`, {
-        method: 'DELETE',
-      });
-
+      const response = await fetch(`/api/admin/contacts?id=${id}`, { method: 'DELETE' });
       if (response.ok) {
-        setContacts(contacts.filter(c => c.id !== id));
-        if (selectedContact?.id === id) setSelectedContact(null);
+        setContacts(contacts.filter((c) => c.id !== id));
+        if (selectedId === id) closePanel();
       }
     } catch (error) {
       console.error('Error deleting contact:', error);
     }
   };
 
-  const updateStatus = async (id: number, status: string) => {
-    try {
-      const response = await fetch('/api/admin/contacts', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status }),
-      });
-
-      if (response.ok) {
-        setContacts(contacts.map(c => c.id === id ? { ...c, status } : c));
-        if (selectedContact?.id === id) {
-          setSelectedContact({ ...selectedContact, status });
-        }
-      }
-    } catch (error) {
-      console.error('Error updating status:', error);
-    }
-  };
+  const panelOpen = isCreating || selectedId !== null;
+  const inputClass = 'w-full px-4 py-2.5 rounded-lg bg-gray-800/60 border border-gray-700 text-white focus:outline-none focus:border-[#dbf72c]';
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Contact Submissions</h1>
-        <p className="text-gray-400">Manage contact form submissions</p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white mb-2">Contacts</h1>
+          <p className="text-gray-400">Your customer address book — add, edit and manage contact details</p>
+        </div>
+        <button
+          onClick={startCreating}
+          className="flex items-center gap-2 bg-[#dbf72c] text-[#0c0f17] px-5 py-3 rounded-lg font-semibold hover:shadow-lg hover:shadow-[#dbf72c]/50 transition-all duration-300"
+        >
+          <Plus size={18} />
+          Add Contact
+        </button>
       </div>
 
       {loading ? (
         <div className="text-white">Loading contacts...</div>
-      ) : contacts.length === 0 ? (
+      ) : contacts.length === 0 && !panelOpen ? (
         <div className="bg-gray-900/50 rounded-2xl p-12 border border-gray-800 text-center">
-          <p className="text-gray-400">No contact submissions yet</p>
+          <p className="text-gray-400">No contacts yet — submissions through the site will populate this list automatically.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -92,32 +168,25 @@ export default function ContactsPage() {
                 <thead className="bg-gray-800/50 sticky top-0">
                   <tr>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Name</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Status</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Phone</th>
                     <th className="px-4 py-3 text-right text-sm font-semibold text-gray-300">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-800">
                   {contacts.map((contact) => (
-                    <tr 
-                      key={contact.id} 
+                    <tr
+                      key={contact.id}
                       className={`hover:bg-gray-800/30 transition-colors cursor-pointer ${
-                        selectedContact?.id === contact.id ? 'bg-gray-800/50' : ''
+                        selectedId === contact.id ? 'bg-gray-800/50' : ''
                       }`}
-                      onClick={() => setSelectedContact(contact)}
+                      onClick={() => selectContact(contact)}
                     >
                       <td className="px-4 py-3">
                         <div className="text-white font-medium">{contact.name}</div>
                         <div className="text-gray-400 text-sm">{contact.email}</div>
+                        {contact.company && <div className="text-gray-500 text-xs">{contact.company}</div>}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-                          contact.status === 'new' ? 'bg-blue-400/10 text-blue-400' :
-                          contact.status === 'contacted' ? 'bg-green-400/10 text-green-400' :
-                          'bg-gray-400/10 text-gray-400'
-                        }`}>
-                          {contact.status}
-                        </span>
-                      </td>
+                      <td className="px-4 py-3 text-gray-300 text-sm">{contact.phone || '—'}</td>
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={(e) => {
@@ -137,55 +206,128 @@ export default function ContactsPage() {
           </div>
 
           <div className="bg-gray-900/50 rounded-2xl border border-gray-800 p-6">
-            {selectedContact ? (
+            {panelOpen ? (
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">Contact Details</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold text-white">{isCreating ? 'New Contact' : 'Edit Contact'}</h3>
+                  <button onClick={closePanel} className="text-gray-400 hover:text-white">
+                    <X size={20} />
+                  </button>
+                </div>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm text-gray-400">Name</label>
-                    <p className="text-white">{selectedContact.name}</p>
+                    <label className="text-sm text-gray-400 block mb-1">Name *</label>
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className={inputClass}
+                    />
                   </div>
                   <div>
-                    <label className="text-sm text-gray-400">Email</label>
-                    <p className="text-white">{selectedContact.email}</p>
+                    <label className="text-sm text-gray-400 block mb-1">Email *</label>
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      className={inputClass}
+                    />
                   </div>
-                  {selectedContact.phone && (
+                  {form.emails.length > 1 && (
                     <div>
-                      <label className="text-sm text-gray-400">Phone</label>
-                      <p className="text-white">{selectedContact.phone}</p>
+                      <label className="text-sm text-gray-400 block mb-1">All emails on file</label>
+                      <div className="flex flex-wrap gap-2">
+                        {form.emails.map((e) => (
+                          <span key={e} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-gray-800 text-gray-300 border border-gray-700">
+                            {e}
+                            {e !== form.email && (
+                              <button
+                                type="button"
+                                onClick={() => setForm({ ...form, emails: form.emails.filter((x) => x !== e) })}
+                                className="text-gray-500 hover:text-red-400"
+                              >
+                                <X size={12} />
+                              </button>
+                            )}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
-                  {selectedContact.company && (
+                  <div>
+                    <label className="text-sm text-gray-400 block mb-1">Phone</label>
+                    <input
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                  {form.phones.length > 1 && (
                     <div>
-                      <label className="text-sm text-gray-400">Company</label>
-                      <p className="text-white">{selectedContact.company}</p>
+                      <label className="text-sm text-gray-400 block mb-1">All phone numbers on file</label>
+                      <div className="flex flex-wrap gap-2">
+                        {form.phones.map((p) => (
+                          <span key={p} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-gray-800 text-gray-300 border border-gray-700">
+                            {p}
+                            {p !== form.phone && (
+                              <button
+                                type="button"
+                                onClick={() => setForm({ ...form, phones: form.phones.filter((x) => x !== p) })}
+                                className="text-gray-500 hover:text-red-400"
+                              >
+                                <X size={12} />
+                              </button>
+                            )}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div>
-                    <label className="text-sm text-gray-400">Message</label>
-                    <p className="text-white whitespace-pre-wrap">{selectedContact.message}</p>
+                    <label className="text-sm text-gray-400 block mb-1">Company</label>
+                    <input
+                      type="text"
+                      value={form.company}
+                      onChange={(e) => setForm({ ...form, company: e.target.value })}
+                      className={inputClass}
+                    />
                   </div>
                   <div>
-                    <label className="text-sm text-gray-400">Submitted</label>
-                    <p className="text-white">{new Date(selectedContact.submitted_at).toLocaleString()}</p>
+                    <label className="text-sm text-gray-400 block mb-1">Address</label>
+                    <textarea
+                      value={form.address}
+                      onChange={(e) => setForm({ ...form, address: e.target.value })}
+                      rows={3}
+                      className={inputClass}
+                    />
                   </div>
                   <div>
-                    <label className="text-sm text-gray-400 block mb-2">Status</label>
-                    <select
-                      value={selectedContact.status}
-                      onChange={(e) => updateStatus(selectedContact.id, e.target.value)}
-                      className="w-full px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:border-[#dbf72c]"
-                    >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
-                      <option value="resolved">Resolved</option>
-                    </select>
+                    <label className="text-sm text-gray-400 block mb-1">Notes</label>
+                    <textarea
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      rows={3}
+                      className={inputClass}
+                    />
                   </div>
+                  {error && (
+                    <div className="bg-red-500/10 border border-red-500/50 rounded-lg p-3 text-red-400 text-sm">
+                      {error}
+                    </div>
+                  )}
+                  <button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="w-full bg-[#dbf72c] text-[#0c0f17] px-4 py-3 rounded-lg font-semibold hover:shadow-lg hover:shadow-[#dbf72c]/50 transition-all duration-300 disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : isCreating ? 'Add Contact' : 'Save Changes'}
+                  </button>
                 </div>
               </div>
             ) : (
               <div className="text-center text-gray-400 py-12">
-                Select a contact to view details
+                Select a contact to view and edit their details
               </div>
             )}
           </div>

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sendWebsiteFormEmail } from '@/lib/email';
+import { sendWebsiteFormEmail, sendSubmissionAutoReply } from '@/lib/email';
+import { upsertContact, logQuery } from '@/lib/contacts';
+import { sql } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,11 +25,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Insert into database
-    await sendWebsiteFormEmail('Newsletter sign-up', email.trim(), {
+    // Store the subscriber; re-activates if they resubscribe
+    await sql`
+      INSERT INTO newsletter_subscribers (name, email, subscribed_at, is_active)
+      VALUES (${name.trim()}, ${email.trim()}, NOW(), true)
+      ON CONFLICT (email) DO UPDATE SET name = ${name.trim()}, is_active = true
+    `;
+    await logQuery({
+      type: 'newsletter',
+      name: name.trim(),
+      email: email.trim(),
+      payload: { Name: name.trim(), Email: email.trim() },
+    }).catch((err) => console.error('Query log failed:', err));
+    await upsertContact({ name: name.trim(), email: email.trim(), source: 'newsletter sign-up' }).catch((err) =>
+      console.error('Contact upsert failed:', err)
+    );
+    sendSubmissionAutoReply({ name: name.trim(), email: email.trim(), kind: 'newsletter' }).catch((err) =>
+      console.error('Auto-reply failed:', err)
+    );
+
+    // Notification email is best-effort — the subscription is already stored
+    sendWebsiteFormEmail('Newsletter sign-up', email.trim(), {
       Name: name.trim(),
       Email: email.trim(),
-    });
+    }).catch((err) => console.error('Newsletter notification email failed:', err));
 
     return NextResponse.json(
       { message: 'Successfully subscribed to newsletter!' },

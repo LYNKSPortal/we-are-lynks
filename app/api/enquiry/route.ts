@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import { sendWebsiteFormEmail } from '@/lib/email';
-import { upsertContact } from '@/lib/contacts';
+import { sendWebsiteFormEmail, sendSubmissionAutoReply } from '@/lib/email';
+import { upsertContact, logQuery } from '@/lib/contacts';
+import { sql } from '@/lib/db';
 
 const forms = {
   contact: {
     subject: 'Contact message',
     required: ['name', 'email', 'service', 'message'],
-    fields: { name: 'Name', email: 'Email', company: 'Company', service: 'Service', message: 'Message' },
+    fields: { name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', service: 'Service', message: 'Message' },
   },
   quote: {
     subject: 'Quote request',
@@ -53,6 +54,25 @@ export async function POST(request: Request) {
 
   try {
     try {
+      if (body.type === 'quote') {
+        await sql`
+          INSERT INTO quote_requests (name, email, phone, company, service_type, budget_range, project_description, timeline, submitted_at, status)
+          VALUES (${fields.Name}, ${fields.Email}, ${fields.Phone || null}, ${fields.Company || null}, ${fields.Service}, ${fields.Budget}, ${fields['Project description']}, ${fields.Timeline}, NOW(), 'new')
+        `;
+      } else if (body.type === 'online' || body.type === 'callback') {
+        await sql`
+          INSERT INTO meeting_requests (type, name, email, phone, platform, timezone, preferred_date, preferred_time, message, status, created_at)
+          VALUES (${body.type}, ${fields.Name}, ${fields.Email}, ${fields.Phone}, ${fields.Platform || null}, ${fields.Timezone || null}, ${fields['Preferred date']}, ${fields['Preferred time']}, ${fields.Message || ''}, 'pending', NOW())
+        `;
+      }
+      await logQuery({
+        type: body.type,
+        name: fields.Name,
+        email: fields.Email,
+        phone: fields.Phone || null,
+        company: fields.Company || null,
+        payload: fields,
+      });
       await upsertContact({
         name: fields.Name,
         email: fields.Email,
@@ -61,9 +81,13 @@ export async function POST(request: Request) {
         source: `${form.subject.toLowerCase()} form`,
       });
     } catch (err) {
-      console.error('Contact upsert failed:', err);
+      console.error('Submission storage failed:', err);
     }
     await sendWebsiteFormEmail(form.subject, fields.Email, fields);
+    const autoReplyKind = body.type === 'quote' ? 'quote' : body.type === 'contact' ? 'enquiry' : 'meeting';
+    await sendSubmissionAutoReply({ name: fields.Name, email: fields.Email, kind: autoReplyKind }).catch((err) =>
+      console.error('Auto-reply failed:', err)
+    );
     return NextResponse.json({ message: 'Your request has been sent successfully. We will be in touch shortly.' });
   } catch (err) {
     console.error('Enquiry email failed:', err);

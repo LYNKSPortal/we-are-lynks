@@ -15,6 +15,22 @@ CREATE TABLE IF NOT EXISTS contact_submissions (
   phone VARCHAR(50),
   company VARCHAR(255),
   message TEXT NOT NULL,
+  address TEXT,
+  emails TEXT[] DEFAULT '{}',
+  phones TEXT[] DEFAULT '{}',
+  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status VARCHAR(50) DEFAULT 'new'
+);
+
+-- Queries Table — every form submission through the website
+CREATE TABLE IF NOT EXISTS queries (
+  id SERIAL PRIMARY KEY,
+  type VARCHAR(50) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(50),
+  company VARCHAR(255),
+  payload JSONB,
   submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   status VARCHAR(50) DEFAULT 'new'
 );
