@@ -1,6 +1,19 @@
+import type { Metadata } from 'next';
 import { Code, Smartphone, Share2, Target, Camera, Video, CheckCircle, ArrowRight, Palette, Printer, Search } from 'lucide-react';
 import Link from 'next/link';
 import HeroVideo from '@/components/HeroVideo';
+
+export const metadata: Metadata = {
+  title: 'Our Services',
+  description:
+    'Web development, app development, social media management, PPC, SEO, design, print, photography and videography — full-service digital solutions from the Isle of Man.',
+  alternates: { canonical: '/services' },
+  openGraph: {
+    title: 'Digital Services | We Are LYNKS',
+    description:
+      'From bespoke websites to viral campaigns — explore the full range of digital services we deliver from the Isle of Man.',
+  },
+};
 
 export default function Services() {
   const services = [

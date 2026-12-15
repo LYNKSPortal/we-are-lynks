@@ -1,11 +1,9 @@
-'use client';
-
+import type { Metadata } from 'next';
 import { Instrument_Sans, Syne } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SiteChrome from "@/components/SiteChrome";
+import StructuredData from "@/components/StructuredData";
 import { Providers } from "./providers";
-import { usePathname } from "next/navigation";
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
@@ -19,14 +17,73 @@ const syne = Syne({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const siteUrl = 'https://www.wearelynks.com';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'We Are LYNKS | Web Design, Development & Digital Marketing — Isle of Man',
+    template: '%s | We Are LYNKS',
+  },
+  description:
+    'We Are LYNKS is an Isle of Man digital agency delivering bespoke web development, app development, branding, SEO, social media and marketing solutions that help businesses grow.',
+  keywords: [
+    'web design Isle of Man',
+    'web development Isle of Man',
+    'digital agency Isle of Man',
+    'app development',
+    'SEO Isle of Man',
+    'social media management',
+    'branding',
+    'We Are LYNKS',
+  ],
+  authors: [{ name: 'We Are LYNKS', url: siteUrl }],
+  creator: 'We Are LYNKS',
+  publisher: 'We Are LYNKS',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_GB',
+    url: siteUrl,
+    siteName: 'We Are LYNKS',
+    title: 'We Are LYNKS | Web Design, Development & Digital Marketing',
+    description:
+      'Isle of Man digital agency delivering bespoke websites, apps, branding and marketing that help businesses grow.',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'We Are LYNKS — Digital Agency, Isle of Man',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'We Are LYNKS | Web Design, Development & Digital Marketing',
+    description:
+      'Isle of Man digital agency delivering bespoke websites, apps, branding and marketing that help businesses grow.',
+    images: ['/og-image.jpg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pathname = usePathname();
-  const isAdminRoute = pathname?.startsWith('/admin');
-
   return (
     <html
       lang="en"
@@ -38,12 +95,11 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/favicon/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
         <link rel="manifest" href="/favicon/site.webmanifest" />
+        <StructuredData />
       </head>
       <body className="min-h-full flex flex-col bg-[#0c0f17] text-white font-sans">
         <Providers>
-          {!isAdminRoute && <Navbar />}
-          <main className="flex-1">{children}</main>
-          {!isAdminRoute && <Footer />}
+          <SiteChrome>{children}</SiteChrome>
         </Providers>
       </body>
     </html>

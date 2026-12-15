@@ -1,8 +1,21 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { sql } from '@/lib/db';
 import HeroVideo from '@/components/HeroVideo';
+
+export const metadata: Metadata = {
+  title: 'Our Portfolio',
+  description:
+    'Explore websites, brands and digital experiences designed and built by We Are LYNKS for businesses across the Isle of Man and beyond.',
+  alternates: { canonical: '/portfolio' },
+  openGraph: {
+    title: 'Portfolio | We Are LYNKS',
+    description:
+      'Real projects for real businesses — browse the websites and brands we have designed and built.',
+  },
+};
 
 interface Project {
   id: number;

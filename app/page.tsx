@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import TrustpilotWidget from '@/components/TrustpilotWidget';
 import HeroVideo from '@/components/HeroVideo';
 import { Code, Smartphone, Share2, Target, Palette, Printer, ArrowRight, Globe, Zap, Users } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'We Are LYNKS | Web Design, Development & Digital Marketing — Isle of Man',
+  description:
+    'World-class IT and marketing solutions from the Isle of Man. Bespoke websites, apps, branding, SEO and campaigns that transform your digital presence.',
+  alternates: { canonical: '/' },
+};
 
 export default function Home() {
   const services = [

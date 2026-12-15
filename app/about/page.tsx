@@ -1,6 +1,19 @@
+import type { Metadata } from 'next';
 import { Globe, Users, Award, Target, Heart, Zap } from 'lucide-react';
 import Image from 'next/image';
 import HeroVideo from '@/components/HeroVideo';
+
+export const metadata: Metadata = {
+  title: 'About Us',
+  description:
+    'Meet We Are LYNKS — an Isle of Man digital agency driven by a genuine passion for helping businesses reach their full potential through web development, design and marketing.',
+  alternates: { canonical: '/about' },
+  openGraph: {
+    title: 'About We Are LYNKS | Isle of Man Digital Agency',
+    description:
+      'A digital agency built around our clients, their customers and professional expertise — investing personally in every business we work with.',
+  },
+};
 
 export default function About() {
   const values = [

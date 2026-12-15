@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Tag, CheckCircle } from 'lucide-react';
@@ -16,6 +17,29 @@ async function getProject(id: string) {
     console.error('Error fetching project:', error);
     return null;
   }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const project = await getProject(id);
+
+  if (!project) {
+    return { title: 'Project Not Found' };
+  }
+
+  const description = project.description || `A ${project.category} project by We Are LYNKS${project.client ? ` for ${project.client}` : ''}.`;
+  const image = project.card_image_url || project.image_url;
+
+  return {
+    title: project.title,
+    description,
+    alternates: { canonical: `/portfolio/${id}` },
+    openGraph: {
+      title: `${project.title} | We Are LYNKS Portfolio`,
+      description,
+      ...(image ? { images: [{ url: image }] } : {}),
+    },
+  };
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
