@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { sendDocumentEmail } from '@/lib/email';
+import { fmtDate } from '@/lib/documentPreview';
 
 export async function GET(request: NextRequest) {
   try {
@@ -59,9 +61,12 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+    if (body.sendEmail && !clientEmail) {
+      return NextResponse.json({ error: 'Client email is required to send' }, { status: 400 });
+    }
 
-    const type = docType === 'quote' ? 'quote' : 'invoice';
-    const prefix = type === 'quote' ? 'QUO' : 'INV';
+    const type = docType === 'quote' ? 'quote' : docType === 'proposal' ? 'proposal' : 'invoice';
+    const prefix = type === 'quote' ? 'QUO' : type === 'proposal' ? 'PRO' : 'INV';
 
     // Continue the existing numeric sequence (e.g. INV-35640 -> INV-35641).
     // Only considers doc numbers whose suffix is purely numeric, so older
@@ -81,13 +86,27 @@ export async function POST(request: NextRequest) {
       VALUES (
         ${type}, ${docNumber}, ${clientName}, ${clientEmail || null}, ${clientPhone || null},
         ${company || null}, ${address || null}, ${issueDate}, ${dueDate || null},
-        ${status || 'draft'}, ${notes || ''}, ${JSON.stringify(items)}::jsonb
+        ${body.sendEmail ? 'sent' : status || 'draft'}, ${notes || ''}, ${JSON.stringify(items)}::jsonb
       )
       RETURNING id
     `;
     await sql`UPDATE invoices SET doc_number = ${docNumber} WHERE id = ${rows[0].id}`;
 
-    return NextResponse.json({ message: 'Document created', id: rows[0].id, docNumber }, { status: 201 });
+    let emailSent = false;
+    if (body.sendEmail) {
+      await sendDocumentEmail({
+        docType: type,
+        docNumber,
+        clientName,
+        clientEmail,
+        issueDate: fmtDate(issueDate),
+        dueDate: dueDate ? fmtDate(dueDate) : null,
+        items,
+        notes,
+      });
+      emailSent = true;
+    }
+    return NextResponse.json({ message: 'Document created', id: rows[0].id, docNumber, emailSent }, { status: 201 });
   } catch (error) {
     console.error('Error creating invoice:', error);
     return NextResponse.json(
@@ -108,16 +127,20 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const {
       id, docType, clientName, clientEmail, clientPhone, company, address,
-      issueDate, dueDate, status, notes, items,
+      issueDate, dueDate, status, notes, items, sendEmail,
     } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'ID is required' }, { status: 400 });
     }
+    if (sendEmail && !clientEmail) {
+      return NextResponse.json({ error: 'Client email is required to send' }, { status: 400 });
+    }
 
-    await sql`
+    const type = docType === 'quote' ? 'quote' : docType === 'proposal' ? 'proposal' : 'invoice';
+    const docRows = await sql`
       UPDATE invoices SET
-        doc_type = ${docType === 'quote' ? 'quote' : 'invoice'},
+        doc_type = ${type},
         client_name = ${clientName},
         client_email = ${clientEmail || null},
         client_phone = ${clientPhone || null},
@@ -125,14 +148,29 @@ export async function PATCH(request: NextRequest) {
         address = ${address || null},
         issue_date = ${issueDate},
         due_date = ${dueDate || null},
-        status = ${status || 'draft'},
+        status = ${sendEmail ? 'sent' : status || 'draft'},
         notes = ${notes || ''},
         items = ${JSON.stringify(items || [])}::jsonb,
         updated_at = NOW()
       WHERE id = ${id}
+      RETURNING doc_number
     `;
 
-    return NextResponse.json({ message: 'Document updated' }, { status: 200 });
+    let emailSent = false;
+    if (sendEmail) {
+      await sendDocumentEmail({
+        docType: type,
+        docNumber: docRows[0]?.doc_number || '',
+        clientName,
+        clientEmail,
+        issueDate: fmtDate(issueDate),
+        dueDate: dueDate ? fmtDate(dueDate) : null,
+        items: items || [],
+        notes,
+      });
+      emailSent = true;
+    }
+    return NextResponse.json({ message: 'Document updated', emailSent }, { status: 200 });
   } catch (error) {
     console.error('Error updating invoice:', error);
     return NextResponse.json(

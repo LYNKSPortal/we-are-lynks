@@ -32,7 +32,7 @@ const localBusiness = {
   image: `${siteUrl}/og-image.jpg`,
   logo: `${siteUrl}/new-logo.png`,
   description:
-    'Isle of Man digital agency delivering bespoke web development, app development, branding, SEO, social media and marketing solutions.',
+    'Isle of Man digital agency delivering bespoke web development, app development, branding, SEO, social media, payment integration and marketing solutions.',
   email: 'support@wearelynks.com',
   telephone: '+44 7624 217466',
   priceRange: '££',
@@ -57,6 +57,29 @@ const localBusiness = {
   },
   areaServed: ['Isle of Man', 'United Kingdom'],
   sameAs: [],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Digital Services',
+    itemListElement: [
+      ['web-development', 'Web Development'],
+      ['app-development', 'App Development'],
+      ['social-media', 'Social Media Management'],
+      ['ppc', 'PPC Advertising'],
+      ['seo', 'SEO Services'],
+      ['design', 'Graphic Design'],
+      ['print', 'Print Services'],
+      ['photography', 'Photography'],
+      ['videography', 'Videography'],
+      ['payment-integration', 'Payment Integration'],
+    ].map(([id, name]) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name,
+        url: `${siteUrl}/services/${id}`,
+      },
+    })),
+  },
 };
 
 const website = {

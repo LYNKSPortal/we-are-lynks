@@ -76,6 +76,25 @@ CREATE TABLE IF NOT EXISTS portfolio_projects (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Proposals — simple customer documents (title + body text)
+CREATE TABLE IF NOT EXISTS proposals (
+  id SERIAL PRIMARY KEY,
+  proposal_number TEXT UNIQUE NOT NULL,
+  contact_id INTEGER,
+  title TEXT NOT NULL DEFAULT '',
+  client_name TEXT NOT NULL,
+  client_email TEXT,
+  client_phone TEXT,
+  company TEXT,
+  address TEXT,
+  body TEXT NOT NULL DEFAULT '',
+  issue_date DATE,
+  valid_until DATE,
+  status TEXT NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Create indexes for better query performance
 CREATE INDEX IF NOT EXISTS idx_newsletter_email ON newsletter_subscribers(email);
 CREATE INDEX IF NOT EXISTS idx_contact_email ON contact_submissions(email);

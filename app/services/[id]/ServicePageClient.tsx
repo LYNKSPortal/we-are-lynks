@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, Code, Smartphone, Share2, Target, Camera, Video, Palette, Printer, Search } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Code, Smartphone, Share2, Target, Camera, Video, Palette, Printer, Search, CreditCard } from 'lucide-react';
 
 export default function ServicePageClient() {
   const params = useParams();
@@ -98,7 +98,7 @@ export default function ServicePageClient() {
       tagline: 'Build community, drive engagement, and grow your brand',
       description: 'Strategic social media management that builds authentic connections with your audience. We help you create compelling content, engage with your community, and achieve measurable results.',
       image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=1600&h=900&fit=crop',
-      overview: 'Social media is more than just posting content—it\'s about building relationships and creating value for your audience. Our comprehensive social media management services help you establish a strong presence across all major platforms.',
+      overview: 'Social media is more than just posting content. It\'s about building relationships and creating value for your audience. Our comprehensive social media management services help you establish a strong presence across all major platforms.',
       approach: 'We develop data-driven strategies tailored to your brand and audience. From content creation to community management, we handle all aspects of your social media presence, allowing you to focus on your business.',
       technologies: ['Instagram', 'Facebook', 'Twitter', 'LinkedIn', 'TikTok', 'YouTube', 'Pinterest'],
       features: [
@@ -221,7 +221,7 @@ export default function ServicePageClient() {
       tagline: 'Stunning visual design that captivates your audience',
       description: 'Creative design services that bring your brand to life. From logos to car wraps, we create visually stunning designs that make a lasting impression.',
       image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1600&h=900&fit=crop',
-      overview: 'Great design is more than aesthetics—it\'s about communicating your brand\'s message effectively. Our design team combines creativity with strategic thinking to deliver designs that resonate with your audience.',
+      overview: 'Great design is more than aesthetics. It\'s about communicating your brand\'s message effectively. Our design team combines creativity with strategic thinking to deliver designs that resonate with your audience.',
       approach: 'We start by understanding your brand, target audience, and goals. Then we create designs that not only look beautiful but also serve a purpose, whether it\'s building brand recognition or driving conversions.',
       technologies: ['Figma', 'Adobe Creative Suite', 'Illustrator', 'Photoshop', 'InDesign'],
       features: [
@@ -379,6 +379,78 @@ export default function ServicePageClient() {
         'https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&h=600&fit=crop',
       ],
     },
+    'payment-integration': {
+      icon: CreditCard,
+      title: 'Payment Integration',
+      tagline: 'Secure online payments for Isle of Man businesses, powered by Ripple',
+      description: 'It is no secret that on the Isle of Man it is difficult, sometimes close to impossible, to get payment integration sorted. Options businesses elsewhere take for granted simply do not exist here. That is where our wonderful partners Dan and Mark at Ripple come in.',
+      image: '/services/payment/cover-pic.jpeg',
+      overview: 'We integrate secure online payment functionality into the websites we build, so your customers can book, pay and purchase gift cards directly through your site. We have successfully integrated Ripple into other projects, so it is a payment platform we know well and the integration process is straightforward for us.',
+      approach: 'Every integration is tailored to your business, covering online course and service bookings, secure card payments, gift card purchases and redemption, automated payment confirmations, and a centralised record of bookings and transactions. Ripple charges transparent, agreed rates with no contract required.',
+      technologies: ['Ripple', 'Debit & Credit Cards', 'Corporate Cards', 'American Express', 'Gift Cards', 'Online Bookings'],
+      features: [
+        'Secure online card payments through Ripple',
+        'Online bookings with integrated payment',
+        'Gift card purchases & redemption',
+        'Automated payment & booking confirmations',
+        'Centralised record of payments & transactions',
+        'Transparent, agreed fee structure',
+        'No contract required',
+        'Management of courses, services & pricing',
+      ],
+      benefits: [
+        'Take card payments on the Isle of Man',
+        'Reduce administration & manual chasing',
+        'New revenue via gift cards',
+        'Customers pay directly through your site',
+        'Familiar, proven integration for us',
+        'No long-term contract',
+      ],
+      process: [
+        { step: 'Discovery', description: 'Understanding what you sell and how customers should pay' },
+        { step: 'Ripple setup', description: 'Getting your Ripple account and agreed rates in place' },
+        { step: 'Integration', description: 'Building payments, bookings and gift cards into your site' },
+        { step: 'Testing', description: 'End-to-end test transactions and confirmations' },
+        { step: 'Launch', description: 'Going live with real payments' },
+        { step: 'Support', description: 'Ongoing assistance and monitoring' },
+      ],
+      fees: {
+        title: 'RIPPLE Payment Processing Fees',
+        intro: "Here's a breakdown of Ripple's charges for orders placed through their payment portal.",
+        exampleLabel: 'Example: £100 Customer Order',
+        rows: [
+          { name: 'Consumer Debit Card', rate: '1%', cardFee: '£1.00', txn: '£0.15', total: '£1.15', receive: '£98.85' },
+          { name: 'Consumer Credit Card', rate: '1.2%', cardFee: '£1.20', txn: '£0.15', total: '£1.35', receive: '£98.65' },
+          { name: 'Corporate Card', rate: '2.7%', cardFee: '£2.70', txn: '£0.15', total: '£2.85', receive: '£97.15' },
+          { name: 'American Express', rate: '2.9%', cardFee: '£2.90', txn: '£0.15', total: '£3.05', receive: '£96.95' },
+        ],
+        monthlyTitle: 'Example: £10,000 Monthly Website Sales',
+        monthlyIntro: 'Based on 100 orders at £100 each, including the £3.50 monthly gateway fee:',
+        monthly: [
+          ['100% Debit Cards', '£118.50'],
+          ['100% Credit Cards', '£138.50'],
+          ['100% Corporate Cards', '£288.50'],
+          ['100% Amex', '£308.50'],
+        ],
+        termsTitle: "Ripple's Agreed Terms",
+        terms: [
+          'Consumer debit: 1%',
+          'Consumer credit: 1.2%',
+          'Corporate cards: 2.7%',
+          'American Express: 2.9%',
+          'Transaction fee: 15p',
+          'Monthly gateway fee: £3.50',
+          'No contract required',
+        ],
+        summary: 'On a typical £100 website order paid by debit card, Ripple would charge £1.15, leaving you with £98.85. If you processed £10,000 per month entirely through debit cards, your total Ripple fees would be £118.50 per month, including the gateway fee.',
+        note: 'Figures exclude any applicable VAT or additional charges.',
+      },
+      gallery: [
+        'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop',
+        'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&h=600&fit=crop',
+        'https://images.unsplash.com/photo-1518458028785-8fbcd101ebb9?w=800&h=600&fit=crop',
+      ],
+    },
   };
 
   const service = servicesData[id] || servicesData['web-development'];
@@ -498,6 +570,84 @@ export default function ServicePageClient() {
           </div>
         </div>
       </section>
+
+      {/* Payment processing fees (payment-integration only) */}
+      {service.fees && (
+        <section className="py-20 bg-gray-900 border-y border-gray-800">
+          <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-4xl font-bold text-white mb-4">{service.fees.title}</h2>
+            <p className="text-gray-300 text-lg mb-10 max-w-3xl">{service.fees.intro}</p>
+
+            <h3 className="text-2xl font-bold text-[#dbf72c] mb-6">{service.fees.exampleLabel}</h3>
+            <div className="bg-[#0c0f17] rounded-2xl border border-gray-800 overflow-hidden mb-12">
+              <table className="w-full">
+                <thead className="bg-gray-800/50">
+                  <tr>
+                    <th className="px-5 py-3 text-left text-sm font-semibold text-gray-300">Card type</th>
+                    <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Rate</th>
+                    <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Card fee</th>
+                    <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Transaction fee</th>
+                    <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Total fees</th>
+                    <th className="px-5 py-3 text-right text-sm font-semibold text-[#dbf72c]">You receive</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-800">
+                  {service.fees.rows.map((r: any, i: number) => (
+                    <tr key={i}>
+                      <td className="px-5 py-3 text-white font-medium">{r.name}</td>
+                      <td className="px-5 py-3 text-gray-300 text-right">{r.rate}</td>
+                      <td className="px-5 py-3 text-gray-300 text-right">{r.cardFee}</td>
+                      <td className="px-5 py-3 text-gray-300 text-right">{r.txn}</td>
+                      <td className="px-5 py-3 text-gray-300 text-right">{r.total}</td>
+                      <td className="px-5 py-3 text-[#dbf72c] font-semibold text-right">{r.receive}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+              <div className="bg-[#0c0f17] rounded-2xl p-8 border border-gray-800">
+                <h3 className="text-2xl font-bold text-white mb-2">{service.fees.monthlyTitle}</h3>
+                <p className="text-gray-400 mb-6">{service.fees.monthlyIntro}</p>
+                <ul className="space-y-3">
+                  {service.fees.monthly.map((row: string[], i: number) => (
+                    <li key={i} className="flex justify-between border-b border-gray-800 pb-3 last:border-0">
+                      <span className="text-gray-300">{row[0]}</span>
+                      <span className="text-[#dbf72c] font-semibold">{row[1]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-[#0c0f17] rounded-2xl p-8 border border-gray-800">
+                <h3 className="text-2xl font-bold text-white mb-6">{service.fees.termsTitle}</h3>
+                <ul className="space-y-3">
+                  {service.fees.terms.map((t: string, i: number) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <CheckCircle className="text-[#dbf72c] flex-shrink-0 mt-0.5" size={20} />
+                      <span className="text-gray-300">{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <p className="text-gray-300 text-lg leading-relaxed max-w-4xl">{service.fees.summary}</p>
+            <div className="bg-[#0c0f17] border border-[#dbf72c]/40 rounded-2xl px-8 py-6 mt-8 max-w-4xl">
+              <p className="text-gray-200 text-lg">
+                To be 100% clear: we get <span className="text-[#dbf72c] font-semibold">no commission, no kickback, nothing</span> from Ripple. Not even a hug.
+                We recommend them simply because they&apos;re good at what they do.
+              </p>
+            </div>
+            <p className="text-gray-500 text-sm mt-4">{service.fees.note}</p>
+            <p className="text-gray-500 text-sm">
+              Merchant fees do have a tendency of going up and down as payments fluctuate, so these figures were last
+              updated on 17 December 2026. If you&apos;re interested, get in touch and we&apos;ll let you know if
+              anything has changed since.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Process */}
       <section className="py-20 bg-[#0c0f17]">

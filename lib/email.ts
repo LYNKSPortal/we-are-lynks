@@ -37,7 +37,7 @@ export async function sendWebsiteFormEmail(subject: string, replyTo: string, fie
     text: entries.map(([label, value]) => `${label}: ${value || 'Not provided'}`).join('\n\n'),
     html: brandedEmailShell(`
         <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">${esc(subject)}</h2>
-        <p style="margin: 0; color: #9ca3af;">New submission from the website &mdash; hit reply to respond to the sender directly.</p>
+        <p style="margin: 0; color: #9ca3af;">New submission from the website. Hit reply to respond to the sender directly.</p>
         <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
           ${rows}
         </table>
@@ -70,7 +70,7 @@ function brandedEmailShell(content: string) {
             </tr>
             <tr>
               <td bgcolor="#151924" style="background-color: #151924; padding: 20px 32px; border-top: 1px solid #2a3040; color: #6b7280; font-size: 12px; border-radius: 0 0 16px 16px;">
-                We Are LYNKS &mdash; <a href="mailto:support@wearelynks.com" style="color: #dbf72c; text-decoration: none;">support@wearelynks.com</a>
+                We Are LYNKS &middot; <a href="mailto:support@wearelynks.com" style="color: #dbf72c; text-decoration: none;">support@wearelynks.com</a>
               </td>
             </tr>
           </table>
@@ -78,7 +78,7 @@ function brandedEmailShell(content: string) {
             <tr>
               <td bgcolor="#0c0f17" align="center" style="background-color: #0c0f17; padding: 16px 8px 0; color: #4b5563; font-size: 11px; line-height: 1.6;">
                 &copy; 2026 We Are LYNKS. All rights reserved. Proud Manx Business.<br/>
-                We Are LYNKS is a trading name of YELLOWBUSH LIMITED, a company incorporated in the Isle of Man under the Companies Acts 1931&ndash;2004 (Company No. 132894C). Registered Office: Unit 02, Hills Meadow Industrial Estate, Peel Road, Douglas, IM1 5EA, Isle of Man.<br/>
+                We Are LYNKS is a trading name of YELLOWBUSH LIMITED, a company incorporated in the Isle of Man under the Companies Acts 1931-2004 (Company No. 132894C). Registered Office: Unit 02, Hills Meadow Industrial Estate, Peel Road, Douglas, IM1 5EA, Isle of Man.<br/>
                 <a href="https://www.wearelynks.com/terms" style="color: #4b5563;">Terms &amp; Conditions</a> &middot;
                 <a href="https://www.wearelynks.com/privacy" style="color: #4b5563;">Privacy Policy</a>
               </td>
@@ -104,7 +104,7 @@ const customerContactFooter = `
         </tr>
         <tr>
           <td style="padding: 4px 0; color: #9ca3af; font-size: 13px;">Business hours</td>
-          <td style="padding: 4px 0; color: #e5e7eb;">Mon&ndash;Fri: 9AM &ndash; 6PM &middot; Serving clients worldwide</td>
+          <td style="padding: 4px 0; color: #e5e7eb;">Mon-Fri: 9AM - 6PM &middot; Serving clients worldwide</td>
         </tr>
       </table>
 
@@ -150,7 +150,7 @@ export async function sendMeetingConfirmationEmail(meeting: {
   const startStamp = toStamp(startDate);
   const endStamp = toStamp(endDate);
 
-  const summary = `Meeting with Tobias — We Are LYNKS`;
+  const summary = `Meeting with Tobias, We Are LYNKS`;
   const gcalUrl =
     `https://calendar.google.com/calendar/render?action=TEMPLATE` +
     `&text=${encodeURIComponent(summary)}` +
@@ -180,7 +180,7 @@ export async function sendMeetingConfirmationEmail(meeting: {
         Add to Calendar
       </a>
       <p style="margin: 10px 0 0; color: #6b7280; font-size: 12px;">
-        Opens Google Calendar &mdash; or open the attached meeting.ics for Apple Calendar / Outlook
+        Opens Google Calendar, or open the attached meeting.ics for Apple Calendar / Outlook
       </p>
     </div>`;
 
@@ -203,7 +203,7 @@ export async function sendMeetingConfirmationEmail(meeting: {
         ${detailsHtml}
         ${addToCalendarHtml}
         <p style="margin: 0; color: #9ca3af;">If you need to reschedule, just reply to this email.</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">&mdash; Tobias, We Are LYNKS</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
         ${customerContactFooter}
     `),
   });
@@ -217,7 +217,7 @@ export async function sendMeetingConfirmationEmail(meeting: {
     from: fromEmail,
     to: 'support@wearelynks.com',
     replyTo: meeting.email,
-    subject: `Meeting confirmed: ${meeting.name} — ${when}`,
+    subject: `Meeting confirmed: ${meeting.name}, ${when}`,
     html: brandedEmailShell(`
         <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Meeting booked &amp; confirmed</h2>
         <p style="margin: 0; color: #9ca3af;">A confirmation email has been sent to the customer.</p>
@@ -269,7 +269,7 @@ export async function sendMeetingReminderEmail(meeting: {
         <p style="margin: 0; color: #9ca3af;">Just a reminder that your meeting with Tobias from We Are LYNKS is in <strong style="color: #dbf72c;">2 hours</strong>:</p>
         ${detailsHtml}
         <p style="margin: 0; color: #9ca3af;">If you need to reschedule, just reply to this email.</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">&mdash; Tobias, We Are LYNKS</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
         ${customerContactFooter}
     `),
   });
@@ -286,13 +286,128 @@ export async function sendMeetingReminderEmail(meeting: {
     subject: `Reminder: meeting with ${meeting.name} in 2 hours`,
     html: brandedEmailShell(`
         <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Meeting in 2 hours</h2>
-        <p style="margin: 0; color: #9ca3af;">Reminder &mdash; your meeting with ${esc(meeting.name)} starts in 2 hours:</p>
+        <p style="margin: 0; color: #9ca3af;">Reminder: your meeting with ${esc(meeting.name)} starts in 2 hours:</p>
         ${detailsHtml}
     `),
   });
 
   if (internalError) {
     console.error('Failed to send internal meeting reminder:', internalError);
+  }
+}
+
+export async function sendProposalEmail(proposal: {
+  number: string;
+  title: string;
+  clientName: string;
+  clientEmail: string;
+  issueDate: string;
+  validUntil?: string | null;
+  body: string;
+}) {
+  const lines = proposal.body.split('\n');
+  const bodyHtml = lines
+    .map((raw) => {
+      const line = raw.trim();
+      if (!line) return '';
+      if (/^\d+\.\s+/.test(line)) {
+        return `<h3 style="margin: 22px 0 6px; color: #dbf72c; font-size: 15px;">${esc(line)}</h3>`;
+      }
+      if (/^[-•]\s+/.test(line)) {
+        return `<div style="margin: 3px 0 3px 16px; color: #9ca3af; font-size: 14px; line-height: 1.7;">&bull; ${esc(line.replace(/^[-•]\s+/, ''))}</div>`;
+      }
+      return `<p style="margin: 8px 0; color: #9ca3af; font-size: 14px; line-height: 1.8;">${esc(line)}</p>`;
+    })
+    .join('');
+
+  const { error } = await getResend().emails.send({
+    from: fromEmail,
+    to: proposal.clientEmail,
+    replyTo: 'support@wearelynks.com',
+    subject: `${proposal.title} ${proposal.number} | We Are LYNKS`,
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">${esc(proposal.title)}</h2>
+        <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(proposal.clientName)},</p>
+        <p style="margin: 0; color: #9ca3af;">Please find your proposal from We Are LYNKS below.</p>
+        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+          <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Proposal</td><td style="padding: 12px 16px; color: #dbf72c; font-weight: 600; border-bottom: 1px solid #2a3040;">${esc(proposal.number)}</td></tr>
+          <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;${proposal.validUntil ? ' border-bottom: 1px solid #2a3040;' : ''}">Issue date</td><td style="padding: 12px 16px; color: #e5e7eb;${proposal.validUntil ? ' border-bottom: 1px solid #2a3040;' : ''}">${esc(proposal.issueDate)}</td></tr>
+          ${proposal.validUntil ? `<tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;">Valid until</td><td style="padding: 12px 16px; color: #e5e7eb;">${esc(proposal.validUntil)}</td></tr>` : ''}
+        </table>
+        <div style="margin: 24px 0;">${bodyHtml}</div>
+        <p style="margin: 24px 0 0; color: #9ca3af;">If you have any questions or would like to discuss anything, just reply to this email.</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
+        ${customerContactFooter}
+    `),
+  });
+
+  if (error) {
+    throw new Error('Proposal email failed');
+  }
+}
+
+export async function sendDocumentEmail(doc: {
+  docType: string;
+  docNumber: string;
+  clientName: string;
+  clientEmail: string;
+  issueDate: string;
+  dueDate?: string | null;
+  items: { description: string; details?: string[]; quantity: number; unitPrice: number }[];
+  notes?: string | null;
+}) {
+  const isQuote = doc.docType === 'quote';
+  const label = isQuote ? 'quote' : 'invoice';
+  const total = doc.items.reduce((s, i) => s + (i.quantity || 0) * (i.unitPrice || 0), 0);
+  const money = (n: number) => `£${n.toFixed(2)}`;
+
+  const itemRows = doc.items
+    .map(
+      (i) => `<tr>
+        <td style="padding: 10px 16px; color: #e5e7eb; font-size: 14px; border-bottom: 1px solid #2a3040;">${esc(i.description)}${(i.details || []).filter(Boolean).map((d) => `<div style="color: #6b7280; font-size: 12px;">&bull; ${esc(d)}</div>`).join('')}</td>
+        <td style="padding: 10px 16px; color: #9ca3af; font-size: 14px; border-bottom: 1px solid #2a3040; text-align: center;">${i.quantity}</td>
+        <td style="padding: 10px 16px; color: #9ca3af; font-size: 14px; border-bottom: 1px solid #2a3040; text-align: right;">${money(i.unitPrice)}</td>
+        <td style="padding: 10px 16px; color: #e5e7eb; font-size: 14px; border-bottom: 1px solid #2a3040; text-align: right; font-weight: 600;">${money(i.quantity * i.unitPrice)}</td>
+      </tr>`
+    )
+    .join('');
+
+  const { error } = await getResend().emails.send({
+    from: fromEmail,
+    to: doc.clientEmail,
+    replyTo: 'support@wearelynks.com',
+    subject: `${isQuote ? 'Quote' : 'Invoice'} ${doc.docNumber} | We Are LYNKS`,
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Your ${label} from We Are LYNKS</h2>
+        <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(doc.clientName)},</p>
+        <p style="margin: 0; color: #9ca3af;">Please find your ${label} below.</p>
+        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+          <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">${isQuote ? 'Quote' : 'Invoice'}</td><td style="padding: 12px 16px; color: #dbf72c; font-weight: 600; border-bottom: 1px solid #2a3040;">${esc(doc.docNumber)}</td></tr>
+          <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;${doc.dueDate ? ' border-bottom: 1px solid #2a3040;' : ''}">Issue date</td><td style="padding: 12px 16px; color: #e5e7eb;${doc.dueDate ? ' border-bottom: 1px solid #2a3040;' : ''}">${esc(doc.issueDate)}</td></tr>
+          ${doc.dueDate ? `<tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;">${isQuote ? 'Valid until' : 'Due date'}</td><td style="padding: 12px 16px; color: #e5e7eb;">${esc(doc.dueDate)}</td></tr>` : ''}
+        </table>
+        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+          <tr>
+            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040;">ITEM</td>
+            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040; text-align: center;">QTY</td>
+            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040; text-align: right;">PRICE</td>
+            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040; text-align: right;">TOTAL</td>
+          </tr>
+          ${itemRows}
+          <tr>
+            <td colspan="3" style="padding: 14px 16px; color: #9ca3af; font-size: 13px; text-align: right; font-weight: 700;">${isQuote ? 'TOTAL' : 'BALANCE DUE'}</td>
+            <td style="padding: 14px 16px; color: #dbf72c; font-size: 16px; text-align: right; font-weight: 800;">${money(total)}</td>
+          </tr>
+        </table>
+        ${doc.notes ? `<p style="margin: 16px 0 0; color: #9ca3af; font-size: 14px; white-space: pre-wrap;">${esc(doc.notes)}</p>` : ''}
+        <p style="margin: 24px 0 0; color: #9ca3af;">If you have any questions, just reply to this email.</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
+        ${customerContactFooter}
+    `),
+  });
+
+  if (error) {
+    throw new Error(`${label} email failed`);
   }
 }
 
@@ -326,7 +441,7 @@ export async function sendSubmissionAutoReply({ name, email, kind }: { name: str
         <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">${copy.title}</h2>
         <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(name)},</p>
         <p style="margin: 0; color: #9ca3af;">${copy.body}</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">&mdash; The We Are LYNKS Team</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">The We Are LYNKS Team</p>
         ${customerContactFooter}
     `),
   });

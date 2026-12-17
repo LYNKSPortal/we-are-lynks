@@ -234,7 +234,7 @@ export default function MeetingsPage() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2">Meetings</h1>
-          <p className="text-gray-400">Your upcoming meetings &mdash; book new ones or edit existing bookings</p>
+          <p className="text-gray-400">Your upcoming meetings. Book new ones or edit existing bookings</p>
         </div>
         <button
           onClick={startCreating}
@@ -455,7 +455,7 @@ export default function MeetingsPage() {
                       <datalist id="meeting-contact-suggestions">
                         {contacts.map((c) => (
                           <option key={c.id} value={c.name}>
-                            {c.email}{c.company ? ` — ${c.company}` : ''}
+                            {c.email}{c.company ? ` · ${c.company}` : ''}
                           </option>
                         ))}
                       </datalist>

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Portfolio | We Are LYNKS',
     description:
-      'Real projects for real businesses — browse the websites and brands we have designed and built.',
+      'Real projects for real businesses. Browse the websites and brands we have designed and built.',
   },
 };
 
@@ -60,7 +60,7 @@ export default async function Portfolio() {
           <div className="text-center">
             <h1 className="text-5xl md:text-6xl font-bold mb-6">Our Portfolio</h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
-              A selection of recent projects we're proud of — websites, branding, and campaigns for clients across the Isle of Man and beyond.
+              A selection of recent projects we're proud of. Websites, branding and campaigns for clients across the Isle of Man and beyond.
             </p>
           </div>
         </div>
@@ -71,7 +71,7 @@ export default async function Portfolio() {
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           {projects.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-gray-400 text-xl">No projects to show yet — check back soon.</p>
+              <p className="text-gray-400 text-xl">No projects to show yet. Check back soon.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

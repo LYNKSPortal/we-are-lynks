@@ -81,6 +81,7 @@ export default function ContactPageClient() {
     'PPC & Design',
     'Photography',
     'Videography',
+    'Payment Integration',
     'Other',
   ];
 

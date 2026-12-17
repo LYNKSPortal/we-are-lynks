@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
-import { Code, Smartphone, Share2, Target, Camera, Video, CheckCircle, ArrowRight, Palette, Printer, Search } from 'lucide-react';
+import { Code, Smartphone, Share2, Target, Camera, Video, CheckCircle, ArrowRight, Palette, Printer, Search, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import HeroVideo from '@/components/HeroVideo';
 
 export const metadata: Metadata = {
   title: 'Our Services',
   description:
-    'Web development, app development, social media management, PPC, SEO, design, print, photography and videography — full-service digital solutions from the Isle of Man.',
+    'Web development, app development, social media management, PPC, SEO, design, print, photography, videography and payment integration. Full-service digital solutions from the Isle of Man.',
   alternates: { canonical: '/services' },
   openGraph: {
     title: 'Digital Services | We Are LYNKS',
     description:
-      'From bespoke websites to viral campaigns — explore the full range of digital services we deliver from the Isle of Man.',
+      'From bespoke websites to viral campaigns. Explore the full range of digital services we deliver from the Isle of Man.',
   },
 };
 
@@ -151,6 +151,21 @@ export default function Services() {
         'Video editing & post-production',
       ],
       technologies: ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'Cinema 4D'],
+    },
+    {
+      id: 'payment-integration',
+      icon: CreditCard,
+      title: 'Payment Integration',
+      description: 'Secure online payments for Isle of Man businesses, one of the few routes to taking card payments on the Island, powered by our partner Ripple.',
+      features: [
+        'Secure online card payments',
+        'Online bookings & payments',
+        'Gift card purchases & redemption',
+        'E-commerce checkout integration',
+        'Automated payment confirmations',
+        'Centralised transaction records',
+      ],
+      technologies: ['Ripple', 'Debit & Credit Cards', 'Corporate Cards', 'American Express'],
     },
   ];
 

@@ -3,10 +3,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import TrustpilotWidget from '@/components/TrustpilotWidget';
 import HeroVideo from '@/components/HeroVideo';
-import { Code, Smartphone, Share2, Target, Palette, Printer, ArrowRight, Globe, Zap, Users } from 'lucide-react';
+import { Code, Smartphone, Share2, Target, Palette, Printer, ArrowRight, Globe, Zap, Users, CreditCard } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'We Are LYNKS | Web Design, Development & Digital Marketing — Isle of Man',
+  title: 'We Are LYNKS | Web Design, Development & Digital Marketing in the Isle of Man',
   description:
     'World-class IT and marketing solutions from the Isle of Man. Bespoke websites, apps, branding, SEO and campaigns that transform your digital presence.',
   alternates: { canonical: '/' },
@@ -50,6 +50,28 @@ export default function Home() {
       title: 'Print',
       description: 'Professional print services including business cards, stickers, leaflets, and more.',
     },
+  ];
+
+  const rippleFees = [
+    { name: 'Consumer Debit Card', rate: '1%', cardFee: '£1.00', txn: '£0.15', total: '£1.15', receive: '£98.85' },
+    { name: 'Consumer Credit Card', rate: '1.2%', cardFee: '£1.20', txn: '£0.15', total: '£1.35', receive: '£98.65' },
+    { name: 'Corporate Card', rate: '2.7%', cardFee: '£2.70', txn: '£0.15', total: '£2.85', receive: '£97.15' },
+    { name: 'American Express', rate: '2.9%', cardFee: '£2.90', txn: '£0.15', total: '£3.05', receive: '£96.95' },
+  ];
+  const rippleMonthly = [
+    ['100% Debit Cards', '£118.50'],
+    ['100% Credit Cards', '£138.50'],
+    ['100% Corporate Cards', '£288.50'],
+    ['100% Amex', '£308.50'],
+  ];
+  const rippleTerms = [
+    'Consumer debit: 1%',
+    'Consumer credit: 1.2%',
+    'Corporate cards: 2.7%',
+    'American Express: 2.9%',
+    'Transaction fee: 15p',
+    'Monthly gateway fee: £3.50',
+    'No contract required',
   ];
 
   const stats = [
@@ -152,6 +174,122 @@ export default function Home() {
               className="inline-flex items-center gap-2 text-[#dbf72c] font-semibold text-lg hover:gap-4 transition-all"
             >
               Explore All Services
+              <ArrowRight size={20} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Payment Integration: standalone USP section */}
+      <section className="py-20 bg-[#0c0f17] border-y border-gray-800">
+        <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <Image
+              src="/ripple-payments-02.png"
+              alt="Ripple, our payment processing partner"
+              width={1429}
+              height={446}
+              className="mx-auto w-full max-w-60 h-auto mb-3"
+            />
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+              Payment Integration
+            </h2>
+            <p className="text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+              It&rsquo;s no secret that on the Isle of Man it&rsquo;s difficult, sometimes close to impossible, to get payment
+              integration sorted. Options businesses elsewhere take for granted simply don&rsquo;t exist here.
+              That&rsquo;s where our wonderful partners Dan and Mark at <span className="text-[#dbf72c] font-semibold">Ripple</span> come in.
+            </p>
+          </div>
+
+          <h3 className="text-2xl font-bold text-[#dbf72c] mb-2">RIPPLE Payment Processing Fees</h3>
+          <p className="text-gray-400 mb-8">Here&rsquo;s a breakdown of Ripple&rsquo;s charges for orders placed through their payment portal. Example: £100 customer order.</p>
+
+          <div className="bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden mb-12">
+            <table className="w-full">
+              <thead className="bg-gray-800/50">
+                <tr>
+                  <th className="px-5 py-3 text-left text-sm font-semibold text-gray-300">Card type</th>
+                  <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Rate</th>
+                  <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Card fee</th>
+                  <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Transaction fee</th>
+                  <th className="px-5 py-3 text-right text-sm font-semibold text-gray-300">Total fees</th>
+                  <th className="px-5 py-3 text-right text-sm font-semibold text-[#dbf72c]">You receive</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-800">
+                {rippleFees.map((r, i) => (
+                  <tr key={i}>
+                    <td className="px-5 py-3 text-white font-medium">{r.name}</td>
+                    <td className="px-5 py-3 text-gray-300 text-right">{r.rate}</td>
+                    <td className="px-5 py-3 text-gray-300 text-right">{r.cardFee}</td>
+                    <td className="px-5 py-3 text-gray-300 text-right">{r.txn}</td>
+                    <td className="px-5 py-3 text-gray-300 text-right">{r.total}</td>
+                    <td className="px-5 py-3 text-[#dbf72c] font-semibold text-right">{r.receive}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            <div className="bg-gray-900/50 rounded-2xl p-8 border border-gray-800">
+              <h3 className="text-2xl font-bold text-white mb-2">Example: £10,000 Monthly Website Sales</h3>
+              <p className="text-gray-400 mb-6">Based on 100 orders at £100 each, including the £3.50 monthly gateway fee:</p>
+              <ul className="space-y-3">
+                {rippleMonthly.map((row, i) => (
+                  <li key={i} className="flex justify-between border-b border-gray-800 pb-3 last:border-0">
+                    <span className="text-gray-300">{row[0]}</span>
+                    <span className="text-[#dbf72c] font-semibold">{row[1]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-gray-900/50 rounded-2xl p-8 border border-gray-800">
+              <h3 className="text-2xl font-bold text-white mb-6">Ripple&rsquo;s Agreed Terms</h3>
+              <ul className="space-y-3">
+                {rippleTerms.map((t, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <Zap className="text-[#dbf72c] flex-shrink-0 mt-0.5" size={18} />
+                    <span className="text-gray-300">{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="max-w-4xl mx-auto text-center">
+            <p className="text-gray-300 text-lg leading-relaxed mb-6">
+              On a typical £100 website order paid by debit card, Ripple would charge £1.15, leaving you with £98.85.
+              If you processed £10,000 per month entirely through debit cards, your total Ripple fees would be
+              £118.50 per month, including the gateway fee.
+            </p>
+            <p className="text-gray-300 text-lg leading-relaxed">
+              We understand that people can get hung up on transaction fees, and rightly so. Every penny counts
+              these days. But weigh it against the time you&rsquo;d otherwise spend doing it the old-school way:
+              answering the phone, sending emails, sharing bank details, chasing and checking payments. That time
+              costs you more than the fees ever will. We&rsquo;ve had clients who were completely bottlenecked by
+              manual payments who are now pulling in thousands. Making the process flow properly makes all
+              the difference.
+            </p>
+            <div className="bg-gray-900/50 border border-[#dbf72c]/40 rounded-2xl px-8 py-6 mt-8 mb-2">
+              <p className="text-gray-200 text-lg">
+                To be 100% clear: we get <span className="text-[#dbf72c] font-semibold">no commission, no kickback, nothing</span> from Ripple. Not even a hug.
+                We recommend them simply because they&apos;re good at what they do.
+              </p>
+            </div>
+            <p className="text-gray-500 text-sm mt-4">
+              Figures exclude any applicable VAT or additional charges.
+            </p>
+            <p className="text-gray-500 text-sm mb-8">
+              Merchant fees do have a tendency of going up and down as payments fluctuate, so these figures were last
+              updated on 17 December 2026. If you&apos;re interested, get in touch and we&apos;ll let you know if
+              anything has changed since.
+            </p>
+            <Link
+              href="/services/payment-integration"
+              className="inline-flex items-center gap-2 text-[#dbf72c] font-semibold text-lg hover:gap-4 transition-all"
+            >
+              Learn more about Payment Integration
               <ArrowRight size={20} />
             </Link>
           </div>

@@ -5,17 +5,17 @@ const serviceMeta: Record<string, { title: string; description: string }> = {
   'web-development': {
     title: 'Web Development',
     description:
-      'Bespoke website design and development from We Are LYNKS — custom sites, e-commerce, CMS builds and web apps that drive business growth.',
+      'Bespoke website design and development from We Are LYNKS. Custom sites, e-commerce, CMS builds and web apps that drive business growth.',
   },
   'app-development': {
     title: 'App Development',
     description:
-      'Native and cross-platform mobile app development for iOS and Android — engaging, scalable apps designed and built by We Are LYNKS.',
+      'Native and cross-platform mobile app development for iOS and Android. Engaging, scalable apps designed and built by We Are LYNKS.',
   },
   'social-media': {
     title: 'Social Media Management',
     description:
-      'Strategic social media management that builds community, drives engagement and grows your brand — content, scheduling and paid social by We Are LYNKS.',
+      'Strategic social media management that builds community, drives engagement and grows your brand, covering content, scheduling and paid social by We Are LYNKS.',
   },
   ppc: {
     title: 'PPC Advertising',
@@ -25,17 +25,17 @@ const serviceMeta: Record<string, { title: string; description: string }> = {
   seo: {
     title: 'SEO Services',
     description:
-      'Data-driven SEO from We Are LYNKS — technical audits, keyword strategy, on-page optimisation and local SEO that grows organic traffic.',
+      'Data-driven SEO from We Are LYNKS. Technical audits, keyword strategy, on-page optimisation and local SEO that grows organic traffic.',
   },
   design: {
     title: 'Graphic Design',
     description:
-      'Logos, branding, illustrations and visual identity design that brings your brand to life — creative design services by We Are LYNKS.',
+      'Logos, branding, illustrations and visual identity design that brings your brand to life. Creative design services by We Are LYNKS.',
   },
   print: {
     title: 'Print Services',
     description:
-      'Professional printing for business cards, stickers, leaflets, booklets, stationery and more — high-quality materials and finishes.',
+      'Professional printing for business cards, stickers, leaflets, booklets, stationery and more, with high-quality materials and finishes.',
   },
   photography: {
     title: 'Photography',
@@ -45,7 +45,12 @@ const serviceMeta: Record<string, { title: string; description: string }> = {
   videography: {
     title: 'Videography',
     description:
-      'Cinematic video production — brand films, social content, events and promotional videos that elevate your brand.',
+      'Cinematic video production. Brand films, social content, events and promotional videos that elevate your brand.',
+  },
+  'payment-integration': {
+    title: 'Payment Integration',
+    description:
+      'Secure online card payments, bookings and gift cards for Isle of Man businesses, integrated with our partner Ripple, with transparent fees and no contract.',
   },
 };
 

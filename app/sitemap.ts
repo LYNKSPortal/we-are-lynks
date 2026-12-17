@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'print',
     'photography',
     'videography',
+    'payment-integration',
   ];
   const serviceRoutes: MetadataRoute.Sitemap = serviceIds.map((id) => ({
     url: `${siteUrl}/services/${id}`,

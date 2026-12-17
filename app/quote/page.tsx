@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Get a Quote | We Are LYNKS',
     description:
-      'Free, no-obligation quotes for websites, apps, branding and marketing — transparent pricing from an Isle of Man digital agency.',
+      'Free, no-obligation quotes for websites, apps, branding and marketing. Transparent pricing from an Isle of Man digital agency.',
   },
 };
 

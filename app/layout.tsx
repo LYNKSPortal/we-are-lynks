@@ -22,7 +22,7 @@ const siteUrl = 'https://www.wearelynks.com';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'We Are LYNKS | Web Design, Development & Digital Marketing — Isle of Man',
+    default: 'We Are LYNKS | Web Design, Development & Digital Marketing in the Isle of Man',
     template: '%s | We Are LYNKS',
   },
   description:
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'We Are LYNKS — Digital Agency, Isle of Man',
+        alt: 'We Are LYNKS | Digital Agency, Isle of Man',
       },
     ],
   },

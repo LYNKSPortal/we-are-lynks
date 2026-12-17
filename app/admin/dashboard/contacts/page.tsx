@@ -157,7 +157,7 @@ export default function ContactsPage() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2">Contacts</h1>
-          <p className="text-gray-400">Your customer address book — add, edit and manage contact details</p>
+          <p className="text-gray-400">Your customer address book. Add, edit and manage contact details</p>
         </div>
         <button
           onClick={startCreating}
@@ -172,7 +172,7 @@ export default function ContactsPage() {
         <div className="text-white">Loading contacts...</div>
       ) : contacts.length === 0 && !panelOpen ? (
         <div className="bg-gray-900/50 rounded-2xl p-12 border border-gray-800 text-center">
-          <p className="text-gray-400">No contacts yet — submissions through the site will populate this list automatically.</p>
+          <p className="text-gray-400">No contacts yet. Submissions through the site will populate this list automatically.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -201,7 +201,7 @@ export default function ContactsPage() {
                         {contact.company && <div className="text-gray-500 text-xs">{contact.company}</div>}
                         {contact.trade_name && <div className="text-[#dbf72c]/70 text-xs">{contact.trade_name}</div>}
                       </td>
-                      <td className="px-4 py-3 text-gray-300 text-sm">{contact.phone || '—'}</td>
+                      <td className="px-4 py-3 text-gray-300 text-sm">{contact.phone || '-'}</td>
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={(e) => {

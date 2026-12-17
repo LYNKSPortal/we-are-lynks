@@ -55,6 +55,7 @@ export default function QuotePageClient() {
     'PPC & Design',
     'Photography',
     'Videography',
+    'Payment Integration',
     'Full Digital Package',
     'Other',
   ];
