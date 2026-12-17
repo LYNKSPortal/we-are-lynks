@@ -88,7 +88,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
           >
             <FileText size={20} />
-            <span>Quotes</span>
+            <span>Leads</span>
           </Link>
           <Link
             href="/admin/dashboard/invoices"

@@ -77,7 +77,7 @@ export default function QuotesPage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Quote Requests</h1>
+        <h1 className="text-3xl font-bold text-white mb-2">Leads</h1>
         <p className="text-gray-400">Manage quote requests from potential clients</p>
       </div>
 
@@ -85,7 +85,7 @@ export default function QuotesPage() {
         <div className="text-white">Loading quotes...</div>
       ) : quotes.length === 0 ? (
         <div className="bg-gray-900/50 rounded-2xl p-12 border border-gray-800 text-center">
-          <p className="text-gray-400">No quote requests yet</p>
+          <p className="text-gray-400">No leads yet</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -221,7 +221,7 @@ export default function QuotesPage() {
       )}
 
       <div className="mt-4 text-gray-400 text-sm">
-        Total quote requests: {quotes.length}
+        Total leads: {quotes.length}
       </div>
     </div>
   );
