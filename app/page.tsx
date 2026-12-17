@@ -181,7 +181,7 @@ export default function Home() {
       </section>
 
       {/* Payment Integration: standalone USP section */}
-      <section className="py-20 bg-[#0c0f17] border-y border-gray-800">
+      <section className="py-20 bg-gray-950 border-y border-gray-800">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <Image
@@ -194,7 +194,7 @@ export default function Home() {
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
               Payment Integration
             </h2>
-            <p className="text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
               It&rsquo;s no secret that on the Isle of Man it&rsquo;s difficult, sometimes close to impossible, to get payment
               integration sorted. Options businesses elsewhere take for granted simply don&rsquo;t exist here.
               That&rsquo;s where our wonderful partners Dan and Mark at <span className="text-[#dbf72c] font-semibold">Ripple</span> come in.
@@ -204,7 +204,8 @@ export default function Home() {
           <h3 className="text-2xl font-bold text-[#dbf72c] mb-2">RIPPLE Payment Processing Fees</h3>
           <p className="text-gray-400 mb-8">Here&rsquo;s a breakdown of Ripple&rsquo;s charges for orders placed through their payment portal. Example: £100 customer order.</p>
 
-          <div className="bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden mb-12">
+          {/* Desktop fee table */}
+          <div className="hidden md:block bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden mb-12">
             <table className="w-full">
               <thead className="bg-gray-800/50">
                 <tr>
@@ -229,6 +230,24 @@ export default function Home() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile fee cards */}
+          <div className="md:hidden space-y-4 mb-12">
+            {rippleFees.map((r, i) => (
+              <div key={i} className="bg-gray-900/50 border border-gray-800 rounded-2xl p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-white font-semibold text-lg">{r.name}</span>
+                  <span className="text-[#dbf72c] font-bold text-lg">{r.rate}</span>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between"><span className="text-gray-400">Card fee</span><span className="text-gray-200">{r.cardFee}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-400">Transaction fee</span><span className="text-gray-200">{r.txn}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-400">Total fees</span><span className="text-gray-200">{r.total}</span></div>
+                  <div className="flex justify-between border-t border-gray-800 pt-2"><span className="text-gray-400">You receive</span><span className="text-[#dbf72c] font-semibold">{r.receive}</span></div>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
@@ -258,12 +277,12 @@ export default function Home() {
           </div>
 
           <div className="max-w-4xl mx-auto text-center">
-            <p className="text-gray-300 text-lg leading-relaxed mb-6">
+            <p className="text-gray-300 text-base md:text-lg leading-relaxed mb-6">
               On a typical £100 website order paid by debit card, Ripple would charge £1.15, leaving you with £98.85.
               If you processed £10,000 per month entirely through debit cards, your total Ripple fees would be
               £118.50 per month, including the gateway fee.
             </p>
-            <p className="text-gray-300 text-lg leading-relaxed">
+            <p className="text-gray-300 text-base md:text-lg leading-relaxed">
               We understand that people can get hung up on transaction fees, and rightly so. Every penny counts
               these days. But weigh it against the time you&rsquo;d otherwise spend doing it the old-school way:
               answering the phone, sending emails, sharing bank details, chasing and checking payments. That time
@@ -271,9 +290,9 @@ export default function Home() {
               manual payments who are now pulling in thousands. Making the process flow properly makes all
               the difference.
             </p>
-            <div className="bg-gray-900/50 border border-[#dbf72c]/40 rounded-2xl px-8 py-6 mt-8 mb-2">
-              <p className="text-gray-200 text-lg">
-                To be 100% clear: we get <span className="text-[#dbf72c] font-semibold">no commission, no kickback, nothing</span> from Ripple. Not even a hug.
+            <div className="bg-gray-900/50 border border-[#dbf72c]/40 rounded-2xl px-6 py-5 md:px-8 md:py-6 mt-8 mb-2">
+              <p className="text-gray-200 text-base md:text-lg">
+                To be 100% clear: we get <span className="text-[#dbf72c] font-semibold">no commission, no kickback, nothing</span>{' '}from Ripple. Not even a hug.
                 We recommend them simply because they&apos;re good at what they do.
               </p>
             </div>

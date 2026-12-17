@@ -34,7 +34,7 @@ export default function Navbar() {
               width={3000}
               height={825}
               priority
-              className="h-auto w-[300px]"
+              className="h-auto w-[200px] md:w-[300px]"
             />
           </Link>
 

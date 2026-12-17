@@ -635,7 +635,7 @@ export default function ServicePageClient() {
             <p className="text-gray-300 text-lg leading-relaxed max-w-4xl">{service.fees.summary}</p>
             <div className="bg-[#0c0f17] border border-[#dbf72c]/40 rounded-2xl px-8 py-6 mt-8 max-w-4xl">
               <p className="text-gray-200 text-lg">
-                To be 100% clear: we get <span className="text-[#dbf72c] font-semibold">no commission, no kickback, nothing</span> from Ripple. Not even a hug.
+                To be 100% clear: we get <span className="text-[#dbf72c] font-semibold">no commission, no kickback, nothing</span>{' '}from Ripple. Not even a hug.
                 We recommend them simply because they&apos;re good at what they do.
               </p>
             </div>
