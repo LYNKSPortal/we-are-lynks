@@ -20,6 +20,7 @@ export default function Navbar() {
   ];
 
   return (
+    <>
     <nav className={`w-full z-50 border-b transition-colors duration-300 ${
       isHomepage 
         ? 'bg-transparent border-transparent absolute top-0 left-0 right-0' 
@@ -83,8 +84,10 @@ export default function Navbar() {
         </div>
       </div>
 
-      {isOpen && (
-        <div className="nav:hidden fixed inset-0 bg-[#0c0f17] z-50 flex flex-col items-center justify-center">
+    </nav>
+
+    {isOpen && (
+        <div className="nav:hidden fixed inset-0 bg-[#0c0f17] z-[100] flex flex-col items-center justify-center">
           <button
             className="absolute top-8 right-8 text-white flex items-center gap-2"
             onClick={() => setIsOpen(false)}
@@ -114,6 +117,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </nav>
+    </>
   );
 }
