@@ -484,7 +484,7 @@ export default function ServicePageClient() {
                 <ServiceIcon className="text-[#0c0f17]" size={32} />
               </div>
               <div>
-                <h1 className="text-5xl md:text-6xl font-bold text-white">
+                <h1 className="text-3xl md:text-6xl font-bold text-white">
                   {service.title}
                 </h1>
                 <p className="text-xl text-gray-300 mt-2">
@@ -510,7 +510,7 @@ export default function ServicePageClient() {
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
             <div>
-              <h2 className="text-4xl font-bold text-white mb-6">Overview</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Overview</h2>
               <p className="text-gray-300 text-lg leading-relaxed mb-8">
                 {service.overview}
               </p>
@@ -575,7 +575,7 @@ export default function ServicePageClient() {
       {service.fees && (
         <section className="py-20 bg-gray-900 border-y border-gray-800">
           <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-4xl font-bold text-white mb-4">{service.fees.title}</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">{service.fees.title}</h2>
             <p className="text-gray-300 text-lg mb-10 max-w-3xl">{service.fees.intro}</p>
 
             <h3 className="text-2xl font-bold text-[#dbf72c] mb-6">{service.fees.exampleLabel}</h3>
@@ -652,7 +652,7 @@ export default function ServicePageClient() {
       {/* Process */}
       <section className="py-20 bg-[#0c0f17]">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl font-bold text-white mb-12 text-center">Our Process</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-12 text-center">Our Process</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {service.process.map((item: any, index: number) => (
               <div key={index} className="bg-gray-900 rounded-2xl p-6 border border-gray-800 hover:border-[#dbf72c] transition-colors">
@@ -672,7 +672,7 @@ export default function ServicePageClient() {
       {/* CTA */}
       <section className="py-20 bg-gradient-to-br from-gray-900 to-gray-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+          <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-6">
             Ready to Get Started?
           </h2>
           <p className="text-xl text-gray-300 mb-8">

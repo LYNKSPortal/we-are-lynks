@@ -79,7 +79,7 @@ export default function About() {
         
         <div className="relative max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">About We Are LYNKS</h1>
+            <h1 className="text-3xl md:text-6xl font-bold mb-6">About We Are LYNKS</h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
               A global team of digital experts passionate about transforming businesses through technology and creativity.
             </p>
@@ -91,7 +91,7 @@ export default function About() {
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+              <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-6">
                 Our Story
               </h2>
               <div className="space-y-4 text-lg text-gray-400">
@@ -144,7 +144,7 @@ export default function About() {
       <section className="py-20 bg-gray-900">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-4">
               Our Impact
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
@@ -154,7 +154,7 @@ export default function About() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-5xl md:text-6xl font-bold text-[#dbf72c] mb-2">
+                <div className="text-3xl md:text-6xl font-bold text-[#dbf72c] mb-2">
                   {stat.number}
                 </div>
                 <div className="text-gray-400 font-medium">
@@ -169,7 +169,7 @@ export default function About() {
       <section className="py-20 bg-gray-950">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-4">
               Our Values
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
@@ -200,7 +200,7 @@ export default function About() {
       <section className="py-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Globe className="mx-auto mb-6" size={64} />
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+          <h2 className="text-3xl md:text-4xl md:text-5xl font-bold mb-6">
             Global Reach, Local Expertise
           </h2>
           <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">

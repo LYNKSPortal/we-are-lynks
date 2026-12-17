@@ -90,7 +90,7 @@ export default function Home() {
         
         <div className="relative w-full py-24 md:py-32 min-h-screen flex flex-col justify-center">
           <div className="text-center space-y-8">
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
+            <h1 className="text-4xl md:text-7xl font-bold tracking-tight">
               Transform Your <span className="text-[#dbf72c]">Digital</span>
               <span className="block">
                 <span className="text-[#dbf72c]">Presence</span> Globally
@@ -123,7 +123,7 @@ export default function Home() {
             {stats.map((stat, index) => (
               <div key={index} className="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center border border-white/20">
                 <stat.icon className="mx-auto mb-4" size={40} />
-                <div className="text-4xl font-bold mb-2 text-[#dbf72c]">{stat.value}</div>
+                <div className="text-3xl md:text-4xl font-bold mb-2 text-[#dbf72c]">{stat.value}</div>
                 <div className="text-gray-300">{stat.label}</div>
               </div>
             ))}
@@ -134,7 +134,7 @@ export default function Home() {
       <section className="py-20 bg-gradient-to-br from-gray-900 to-gray-800">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-4">
               Our Services
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
@@ -182,7 +182,7 @@ export default function Home() {
 
       {/* Payment Integration: standalone USP section */}
       <section className="py-20 bg-gray-950 border-y border-gray-800">
-        <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1200px] mx-auto px-6 sm:px-8 lg:px-8">
           <div className="text-center mb-16">
             <Image
               src="/ripple-payments-02.png"
@@ -191,7 +191,7 @@ export default function Home() {
               height={446}
               className="mx-auto w-full max-w-60 h-auto mb-3"
             />
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+            <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-6">
               Payment Integration
             </h2>
             <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
@@ -318,7 +318,7 @@ export default function Home() {
       <section className="py-20 bg-[#0c0f17]">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-4">
               Trusted by Our Clients
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
@@ -331,7 +331,7 @@ export default function Home() {
 
       <section className="py-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+          <h2 className="text-3xl md:text-4xl md:text-5xl font-bold mb-6">
             Ready to Transform Your Business?
           </h2>
           <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">

@@ -179,7 +179,7 @@ export default function Services() {
         
         <div className="relative max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">Our Services</h1>
+            <h1 className="text-3xl md:text-6xl font-bold mb-6">Our Services</h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
               Comprehensive digital solutions designed to transform your business and drive measurable results.
             </p>
@@ -201,7 +201,7 @@ export default function Services() {
                   <div className="bg-[#dbf72c] w-16 h-16 rounded-2xl flex items-center justify-center mb-6">
                     <service.icon className="text-[#0c0f17]" size={32} />
                   </div>
-                  <h2 className="text-4xl font-bold text-white mb-4">
+                  <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
                     {service.title}
                   </h2>
                   <p className="text-xl text-gray-400 mb-6">
@@ -249,7 +249,7 @@ export default function Services() {
 
       <section className="py-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+          <h2 className="text-3xl md:text-4xl md:text-5xl font-bold mb-6">
             Ready to Get Started?
           </h2>
           <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">

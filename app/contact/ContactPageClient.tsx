@@ -95,7 +95,7 @@ export default function ContactPageClient() {
         
         <div className="relative max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">Get In Touch</h1>
+            <h1 className="text-3xl md:text-6xl font-bold mb-6">Get In Touch</h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
               Ready to start your project? We&apos;d love to hear from you. Let&apos;s create something amazing together.
             </p>
@@ -302,7 +302,7 @@ export default function ContactPageClient() {
       <section className="py-20 bg-gray-900">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+            <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-6">
               Prefer to Chat?
             </h2>
             <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">

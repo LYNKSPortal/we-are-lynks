@@ -58,7 +58,7 @@ export default async function Portfolio() {
 
         <div className="relative max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">Our Portfolio</h1>
+            <h1 className="text-3xl md:text-6xl font-bold mb-6">Our Portfolio</h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
               A selection of recent projects we're proud of. Websites, branding and campaigns for clients across the Isle of Man and beyond.
             </p>
@@ -91,7 +91,7 @@ export default async function Portfolio() {
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-4xl font-bold text-[#dbf72c]">{project.title.slice(0, 1)}</span>
+                        <span className="text-3xl md:text-4xl font-bold text-[#dbf72c]">{project.title.slice(0, 1)}</span>
                       </div>
                     )}
                   </div>
@@ -127,7 +127,7 @@ export default async function Portfolio() {
       {/* CTA */}
       <section className="py-20 bg-gradient-to-br from-gray-900 to-gray-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+          <h2 className="text-3xl md:text-4xl md:text-5xl font-bold text-white mb-6">
             Want to Be Our Next Project?
           </h2>
           <p className="text-xl text-gray-300 mb-8">
