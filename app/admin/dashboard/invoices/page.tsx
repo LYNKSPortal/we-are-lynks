@@ -76,7 +76,7 @@ const statusColors: Record<string, string> = {
 export default function InvoicesPage() {
   const [docs, setDocs] = useState<InvoiceDoc[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'invoice' | 'quote'>('all');
+
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -104,9 +104,16 @@ export default function InvoicesPage() {
     }
   };
 
-  const visibleDocs = useMemo(
-    () => docs.filter((d) => d.doc_type !== 'proposal' && (filter === 'all' || d.doc_type === filter)),
-    [docs, filter]
+  const visibleDocs = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    return docs
+      .filter((d) => d.doc_type !== 'proposal')
+      .map((d) =>
+        d.doc_type === 'invoice' && d.status === 'sent' && d.due_date && d.due_date.slice(0, 10) < today
+          ? { ...d, status: 'overdue' }
+          : d
+      );
+  }, [docs]
   );
 
   const selectedDoc = docs.find((d) => d.id === selectedId) || null;
@@ -240,104 +247,122 @@ export default function InvoicesPage() {
       </div>
 
       {!panelOpen && (<>
-      <div className="flex gap-2 mb-4">
-        {(['all', 'invoice', 'quote'] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              filter === f
-                ? 'bg-[#dbf72c] text-[#0c0f17]'
-                : 'text-gray-400 border border-gray-700 hover:bg-gray-800'
-            }`}
-          >
-            {f === 'all' ? 'All' : f === 'invoice' ? 'Invoices' : 'Quotes'}
-          </button>
-        ))}
-      </div>
-
       {loading ? (
         <div className="text-white">Loading documents...</div>
-      ) : (
+      ) : visibleDocs.length === 0 ? (
         <div className="bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden">
-          {visibleDocs.length === 0 ? (
-            <div className="p-12 text-center">
-              <FileText className="mx-auto mb-4 text-gray-600" size={40} />
-              <p className="text-gray-400">No documents yet. Click &ldquo;New Invoice&rdquo; or &ldquo;New Quote&rdquo; to create one.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-800/50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Number</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Type</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Client</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Issued</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Due</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-300">Total</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-300">Status</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-300">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-800">
-                  {visibleDocs.map((doc) => (
-                    <tr
-                      key={doc.id}
-                      className={`hover:bg-gray-800/30 transition-colors cursor-pointer ${
-                        selectedId === doc.id ? 'bg-gray-800/50' : ''
-                      }`}
-                      onClick={() => selectDoc(doc)}
-                    >
-                      <td className="px-4 py-3 text-white font-medium">{doc.doc_number}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-                          doc.doc_type === 'invoice' ? 'bg-[#dbf72c]/15 text-[#dbf72c]' : 'bg-purple-400/10 text-purple-400'
-                        }`}>
-                          {doc.doc_type}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="text-white font-medium">{doc.client_name}</div>
-                        <div className="text-gray-400 text-sm">{doc.company || doc.client_email || ''}</div>
-                      </td>
-                      <td className="px-4 py-3 text-gray-300">{fmtDate(doc.issue_date)}</td>
-                      <td className="px-4 py-3 text-gray-300">{fmtDate(doc.due_date)}</td>
-                      <td className="px-4 py-3 text-right text-white font-medium">{money(docTotal(doc.items || []))}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${statusColors[doc.status] || statusColors.draft}`}>
-                          {doc.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex justify-end gap-3">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openPrintPdf(doc);
-                            }}
-                            className="text-gray-400 hover:text-[#dbf72c] transition-colors"
-                            title="Export PDF"
-                          >
-                            <FileDown size={18} />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(doc.id);
-                            }}
-                            className="text-red-400 hover:text-red-300 transition-colors"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <div className="p-12 text-center">
+            <FileText className="mx-auto mb-4 text-gray-600" size={40} />
+            <p className="text-gray-400">No documents yet. Click &ldquo;New Invoice&rdquo; or &ldquo;New Quote&rdquo; to create one.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {['draft', 'sent', 'paid', 'overdue', 'accepted', 'declined', 'expired']
+            .map((s) => ({ status: s, rows: visibleDocs.filter((d) => d.status === s) }))
+            .filter((g) => g.rows.length > 0 || ['draft', 'sent', 'paid', 'overdue'].includes(g.status))
+            .map((g) => (
+              <div key={g.status} className="bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden">
+                <div className="px-4 py-3 bg-gray-800/50 flex items-center justify-between">
+                  <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${statusColors[g.status] || statusColors.draft}`}>
+                    {g.status}
+                  </span>
+                  <span className="text-xs text-gray-500">{g.rows.length}</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full table-fixed">
+                    <colgroup>
+                      <col className="w-[12%]" />
+                      <col className="w-[9%]" />
+                      <col className="w-[29%]" />
+                      <col className="w-[13%]" />
+                      <col className="w-[13%]" />
+                      <col className="w-[13%]" />
+                      <col className="w-[11%]" />
+                    </colgroup>
+                    <thead className="bg-gray-800/30">
+                      <tr>
+                        <th className="px-4 py-2.5 text-left text-sm font-semibold text-gray-300">Number</th>
+                        <th className="px-4 py-2.5 text-left text-sm font-semibold text-gray-300">Type</th>
+                        <th className="px-4 py-2.5 text-left text-sm font-semibold text-gray-300">Client</th>
+                        <th className="px-4 py-2.5 text-left text-sm font-semibold text-gray-300">Issued</th>
+                        <th className="px-4 py-2.5 text-left text-sm font-semibold text-gray-300">Due</th>
+                        <th className="px-4 py-2.5 text-right text-sm font-semibold text-gray-300">Total</th>
+                        <th className="px-4 py-2.5 text-right text-sm font-semibold text-gray-300">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-800">
+                      {g.rows.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-6 text-center text-gray-600 text-sm">
+                            No {g.status} documents
+                          </td>
+                        </tr>
+                      )}
+                      {g.rows.map((doc) => (
+                        <tr
+                          key={doc.id}
+                          className={`hover:bg-gray-800/30 transition-colors cursor-pointer ${
+                            selectedId === doc.id ? 'bg-gray-800/50' : ''
+                          }`}
+                          onClick={() => selectDoc(doc)}
+                        >
+                          <td className="px-4 py-3 text-white font-medium">{doc.doc_number}</td>
+                          <td className="px-4 py-3">
+                            <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
+                              doc.doc_type === 'invoice' ? 'bg-[#dbf72c]/15 text-[#dbf72c]' : 'bg-purple-400/10 text-purple-400'
+                            }`}>
+                              {doc.doc_type}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="text-white font-medium">{doc.client_name}</div>
+                            <div className="text-gray-400 text-sm">{doc.company || doc.client_email || ''}</div>
+                          </td>
+                          <td className="px-4 py-3 text-gray-300">{fmtDate(doc.issue_date)}</td>
+                          <td className="px-4 py-3 text-gray-300">{fmtDate(doc.due_date)}</td>
+                          <td className="px-4 py-3 text-right text-white font-medium">{money(docTotal(doc.items || []))}</td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex justify-end gap-3">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openPrintPdf(doc);
+                                }}
+                                className="text-gray-400 hover:text-[#dbf72c] transition-colors"
+                                title="Export PDF"
+                              >
+                                <FileDown size={18} />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDelete(doc.id);
+                                }}
+                                className="text-red-400 hover:text-red-300 transition-colors"
+                              >
+                                <Trash2 size={18} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot className="bg-gray-800/30">
+                      <tr>
+                        <td colSpan={5} className="px-4 py-3 text-right text-sm font-semibold text-gray-300">
+                          Total {g.status}
+                        </td>
+                        <td className="px-4 py-3 text-right text-sm font-bold text-[#dbf72c]">
+                          {money(g.rows.reduce((sum, doc) => sum + docTotal(doc.items || []), 0))}
+                        </td>
+                        <td />
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            ))}
         </div>
       )}
 
