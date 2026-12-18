@@ -1,14 +1,21 @@
 'use client';
 
 import { useSession, signOut } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Users, Mail, FileText, LogOut, LayoutDashboard, Briefcase, Calendar, Receipt, Sun, Moon, Inbox, FileSignature } from 'lucide-react';
+import { Users, Mail, FileText, LogOut, LayoutDashboard, Briefcase, Calendar, Receipt, Sun, Moon, Inbox, FileSignature, Target } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
+  const linkClass = (href: string) =>
+    `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+      pathname === href
+        ? 'bg-gray-800 text-[#dbf72c]'
+        : 'text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c]'
+    }`;
   const [light, setLight] = useState(false);
 
   useEffect(() => {
@@ -50,63 +57,70 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <nav className="px-4 space-y-2">
           <Link
             href="/admin/dashboard"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard")}
           >
             <LayoutDashboard size={20} />
             <span>Dashboard</span>
           </Link>
           <Link
             href="/admin/dashboard/queries"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/queries")}
           >
             <Inbox size={20} />
             <span>Queries</span>
           </Link>
           <Link
             href="/admin/dashboard/newsletter"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/newsletter")}
           >
             <Mail size={20} />
             <span>Newsletter</span>
           </Link>
           <Link
             href="/admin/dashboard/meetings"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/meetings")}
           >
             <Calendar size={20} />
             <span>Meetings</span>
           </Link>
           <Link
             href="/admin/dashboard/contacts"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/contacts")}
           >
             <Users size={20} />
             <span>Contacts</span>
           </Link>
           <Link
-            href="/admin/dashboard/quotes"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            href="/admin/dashboard/leads"
+            className={linkClass("/admin/dashboard/leads")}
           >
-            <FileText size={20} />
+            <Target size={20} />
             <span>Leads</span>
           </Link>
           <Link
+            href="/admin/dashboard/quotes"
+            className={linkClass("/admin/dashboard/quotes")}
+          >
+            <FileText size={20} />
+            <span>Quotes</span>
+          </Link>
+          <Link
             href="/admin/dashboard/invoices"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/invoices")}
           >
             <Receipt size={20} />
             <span>Invoices</span>
           </Link>
           <Link
             href="/admin/dashboard/proposals"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/proposals")}
           >
             <FileSignature size={20} />
             <span>Proposals</span>
           </Link>
           <Link
             href="/admin/dashboard/portfolio"
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-[#dbf72c] transition-colors"
+            className={linkClass("/admin/dashboard/portfolio")}
           >
             <Briefcase size={20} />
             <span>Portfolio</span>

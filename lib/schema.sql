@@ -95,6 +95,27 @@ CREATE TABLE IF NOT EXISTS proposals (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Leads — potential customers being tracked through the sales pipeline
+CREATE TABLE IF NOT EXISTS leads (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255),
+  phone VARCHAR(50),
+  company VARCHAR(255),
+  service_interest VARCHAR(255),
+  source VARCHAR(100),
+  status VARCHAR(50) DEFAULT 'new',
+  emails TEXT[] DEFAULT '{}',
+  phones TEXT[] DEFAULT '{}',
+  addresses TEXT[] DEFAULT '{}',
+  socials JSONB DEFAULT '[]'::jsonb,
+  estimated_value NUMERIC(10,2),
+  next_follow_up DATE,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Create indexes for better query performance
 CREATE INDEX IF NOT EXISTS idx_newsletter_email ON newsletter_subscribers(email);
 CREATE INDEX IF NOT EXISTS idx_contact_email ON contact_submissions(email);
