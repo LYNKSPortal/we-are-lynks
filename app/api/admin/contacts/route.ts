@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     }
 
     const contacts = await sql`
-      SELECT id, name, first_name, last_name, email, phone, company, trade_name, business_type, address, emails, phones, message, submitted_at, status
+      SELECT id, name, first_name, last_name, email, phone, company, trade_name, business_type, company_type, address, emails, phones, websites, message, submitted_at, status
       FROM contact_submissions
       ORDER BY name ASC
     `;
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, first_name, last_name, email, phone, company, trade_name, business_type, address, message } = body;
+    const { name, first_name, last_name, email, phone, company, trade_name, business_type, company_type, address, message, websites } = body;
     const fullName = name || [first_name, last_name].filter(Boolean).join(' ');
 
     if (!fullName || !email) {
@@ -44,8 +44,8 @@ export async function POST(request: NextRequest) {
     }
 
     const rows = await sql`
-      INSERT INTO contact_submissions (name, first_name, last_name, email, phone, company, trade_name, business_type, address, emails, phones, message, submitted_at, status)
-      VALUES (${fullName}, ${first_name || null}, ${last_name || null}, ${email}, ${phone || null}, ${company || null}, ${trade_name || null}, ${business_type || null}, ${address || null}, ${[email]}, ${phone ? [phone] : []}, ${message || ''}, NOW(), 'new')
+      INSERT INTO contact_submissions (name, first_name, last_name, email, phone, company, trade_name, business_type, company_type, address, emails, phones, websites, message, submitted_at, status)
+      VALUES (${fullName}, ${first_name || null}, ${last_name || null}, ${email}, ${phone || null}, ${company || null}, ${trade_name || null}, ${business_type || null}, ${company_type || null}, ${address || null}, ${[email]}, ${phone ? [phone] : []}, ${websites || []}, ${message || ''}, NOW(), 'new')
       RETURNING id
     `;
 
@@ -68,7 +68,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, name, first_name, last_name, email, phone, company, trade_name, business_type, address, emails, phones, message, status } = body;
+    const { id, name, first_name, last_name, email, phone, company, trade_name, business_type, company_type, address, emails, phones, websites, message, status } = body;
     const fullName = name || [first_name, last_name].filter(Boolean).join(' ');
 
     if (!id) {
@@ -85,9 +85,11 @@ export async function PATCH(request: NextRequest) {
         company = ${company || null},
         trade_name = ${trade_name || null},
         business_type = ${business_type || null},
+        company_type = ${company_type || null},
         address = ${address || null},
         emails = ${emails || [email]},
         phones = ${phones || (phone ? [phone] : [])},
+        websites = ${websites || []},
         message = ${message || ''},
         status = ${status || 'new'}
       WHERE id = ${id}

@@ -50,11 +50,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className={`min-h-screen bg-[#0c0f17] ${light ? 'admin-light' : ''}`}>
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-gray-900 border-r border-gray-800 flex flex-col">
-        <div className="p-6">
-          <img src="/logo-light-version.png" alt="We Are LYNKS" className="h-10 w-auto" />
+        <div className="p-6 border-b border-gray-800">
+          <img src="/new-logo.png" alt="We Are LYNKS" className="h-10 w-auto" />
         </div>
 
-        <nav className="px-4 space-y-2 flex-1 overflow-y-auto">
+        <nav className="px-4 py-4 space-y-2 flex-1 overflow-y-auto">
           <Link
             href="/admin/dashboard"
             className={linkClass("/admin/dashboard")}

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS contact_submissions (
   company VARCHAR(255),
   trade_name VARCHAR(255),
   business_type VARCHAR(255),
+  company_type VARCHAR(100),
   message TEXT NOT NULL,
   address TEXT,
   emails TEXT[] DEFAULT '{}',

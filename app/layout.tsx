@@ -3,6 +3,7 @@ import { Instrument_Sans, Syne } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "@/components/SiteChrome";
 import StructuredData from "@/components/StructuredData";
+import Script from "next/script";
 import { Providers } from "./providers";
 
 const instrumentSans = Instrument_Sans({
@@ -95,9 +96,23 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/favicon/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
         <link rel="manifest" href="/favicon/site.webmanifest" />
+        <Script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZKCV3HT" strategy="afterInteractive" />
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());`}
+        </Script>
         <StructuredData />
       </head>
       <body className="min-h-full flex flex-col bg-[#0c0f17] text-white font-sans">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-NZKCV3HT"
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
         <Providers>
           <SiteChrome>{children}</SiteChrome>
         </Providers>

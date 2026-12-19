@@ -41,7 +41,7 @@ export default function AdminLogin() {
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <Image
-            src="/logo-light-version.png"
+            src="/new-logo.png"
             alt="We Are LYNKS Logo"
             width={200}
             height={67}
