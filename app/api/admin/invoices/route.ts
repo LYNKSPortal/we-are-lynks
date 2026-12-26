@@ -93,20 +93,30 @@ export async function POST(request: NextRequest) {
     await sql`UPDATE invoices SET doc_number = ${docNumber} WHERE id = ${rows[0].id}`;
 
     let emailSent = false;
+    let emailError: string | null = null;
     if (body.sendEmail) {
-      await sendDocumentEmail({
-        docType: type,
-        docNumber,
-        clientName,
-        clientEmail,
-        issueDate: fmtDate(issueDate),
-        dueDate: dueDate ? fmtDate(dueDate) : null,
-        items,
-        notes,
-      });
-      emailSent = true;
+      try {
+        await sendDocumentEmail({
+          docType: type,
+          docNumber,
+          clientName,
+          clientEmail,
+          clientPhone,
+          company,
+          address,
+          issueDate: fmtDate(issueDate),
+          dueDate: dueDate ? fmtDate(dueDate) : null,
+          items,
+          notes,
+        });
+        emailSent = true;
+      } catch (err) {
+        console.error('Document email failed:', err);
+        emailError = err instanceof Error ? err.message : 'Email failed to send';
+        await sql`UPDATE invoices SET status = ${status || 'draft'} WHERE id = ${rows[0].id}`;
+      }
     }
-    return NextResponse.json({ message: 'Document created', id: rows[0].id, docNumber, emailSent }, { status: 201 });
+    return NextResponse.json({ message: 'Document created', id: rows[0].id, docNumber, emailSent, emailError }, { status: 201 });
   } catch (error) {
     console.error('Error creating invoice:', error);
     return NextResponse.json(
@@ -157,20 +167,30 @@ export async function PATCH(request: NextRequest) {
     `;
 
     let emailSent = false;
+    let emailError: string | null = null;
     if (sendEmail) {
-      await sendDocumentEmail({
-        docType: type,
-        docNumber: docRows[0]?.doc_number || '',
-        clientName,
-        clientEmail,
-        issueDate: fmtDate(issueDate),
-        dueDate: dueDate ? fmtDate(dueDate) : null,
-        items: items || [],
-        notes,
-      });
-      emailSent = true;
+      try {
+        await sendDocumentEmail({
+          docType: type,
+          docNumber: docRows[0]?.doc_number || '',
+          clientName,
+          clientEmail,
+          clientPhone,
+          company,
+          address,
+          issueDate: fmtDate(issueDate),
+          dueDate: dueDate ? fmtDate(dueDate) : null,
+          items: items || [],
+          notes,
+        });
+        emailSent = true;
+      } catch (err) {
+        console.error('Document email failed:', err);
+        emailError = err instanceof Error ? err.message : 'Email failed to send';
+        await sql`UPDATE invoices SET status = ${status || 'draft'} WHERE id = ${id}`;
+      }
     }
-    return NextResponse.json({ message: 'Document updated', emailSent }, { status: 200 });
+    return NextResponse.json({ message: 'Document updated', emailSent, emailError }, { status: 200 });
   } catch (error) {
     console.error('Error updating invoice:', error);
     return NextResponse.json(

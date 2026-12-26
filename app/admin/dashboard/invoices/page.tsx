@@ -173,7 +173,16 @@ export default function InvoicesPage() {
         body: JSON.stringify(isCreating ? payload : { id: selectedId, ...payload }),
       });
       if (!response.ok) throw new Error((await response.json()).error || 'Failed to save');
-      if (sendEmail) alert(`${form.docType === 'quote' ? 'Quote' : 'Invoice'} emailed to ${form.clientEmail}`);
+      const result = await response.json();
+      if (sendEmail) {
+        if (result.emailSent) {
+          alert(`${form.docType === 'quote' ? 'Quote' : 'Invoice'} emailed to ${form.clientEmail}`);
+        } else {
+          setError(`Saved, but the email was NOT sent to the customer. ${result.emailError || 'Email delivery failed.'} The document remains in draft — try Send again once email is working.`);
+          await fetchDocs();
+          return;
+        }
+      }
 
       await fetchDocs();
       cancelPanel();

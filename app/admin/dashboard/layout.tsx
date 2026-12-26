@@ -3,7 +3,7 @@
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Users, Mail, FileText, LogOut, LayoutDashboard, Briefcase, Calendar, Receipt, Sun, Moon, Inbox, FileSignature, Target } from 'lucide-react';
+import { Users, LogOut, LayoutDashboard, Briefcase, Calendar, Receipt, Sun, Moon, Inbox, FileSignature, Target, ListTodo } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -62,19 +62,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <LayoutDashboard size={20} />
             <span>Dashboard</span>
           </Link>
-          <Link
-            href="/admin/dashboard/queries"
-            className={linkClass("/admin/dashboard/queries")}
-          >
-            <Inbox size={20} />
-            <span>Queries</span>
+          <Link href="/admin/dashboard/todo" className={linkClass('/admin/dashboard/todo')}>
+            <ListTodo size={20} />
+            <span>To Do List</span>
           </Link>
           <Link
-            href="/admin/dashboard/newsletter"
-            className={linkClass("/admin/dashboard/newsletter")}
+            href="/admin/dashboard/form-submissions"
+            className={linkClass("/admin/dashboard/form-submissions")}
           >
-            <Mail size={20} />
-            <span>Newsletter</span>
+            <Inbox size={20} />
+            <span>Form Submissions</span>
           </Link>
           <Link
             href="/admin/dashboard/meetings"
@@ -91,18 +88,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span>Contacts</span>
           </Link>
           <Link
-            href="/admin/dashboard/leads"
-            className={linkClass("/admin/dashboard/leads")}
+            href="/admin/dashboard/project-leads"
+            className={linkClass("/admin/dashboard/project-leads")}
           >
             <Target size={20} />
-            <span>Leads</span>
-          </Link>
-          <Link
-            href="/admin/dashboard/quotes"
-            className={linkClass("/admin/dashboard/quotes")}
-          >
-            <FileText size={20} />
-            <span>Quotes</span>
+            <span>Project Leads</span>
           </Link>
           <Link
             href="/admin/dashboard/invoices"

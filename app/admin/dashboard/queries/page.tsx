@@ -94,7 +94,7 @@ export default function QueriesPage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Queries</h1>
+        <h1 className="text-3xl font-bold text-white mb-2">Form Submissions</h1>
         <p className="text-gray-400">Every submission that comes through the website</p>
       </div>
 

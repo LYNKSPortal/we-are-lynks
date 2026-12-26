@@ -203,7 +203,7 @@ export async function sendMeetingConfirmationEmail(meeting: {
         ${detailsHtml}
         ${addToCalendarHtml}
         <p style="margin: 0; color: #9ca3af;">If you need to reschedule, just reply to this email.</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias - We Are LYNKS</p>
         ${customerContactFooter}
     `),
   });
@@ -269,7 +269,7 @@ export async function sendMeetingReminderEmail(meeting: {
         <p style="margin: 0; color: #9ca3af;">Just a reminder that your meeting with Tobias from We Are LYNKS is in <strong style="color: #dbf72c;">2 hours</strong>:</p>
         ${detailsHtml}
         <p style="margin: 0; color: #9ca3af;">If you need to reschedule, just reply to this email.</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias - We Are LYNKS</p>
         ${customerContactFooter}
     `),
   });
@@ -336,7 +336,7 @@ export async function sendProposalEmail(proposal: {
         </table>
         <div style="margin: 24px 0;">${bodyHtml}</div>
         <p style="margin: 24px 0 0; color: #9ca3af;">If you have any questions or would like to discuss anything, just reply to this email.</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias - We Are LYNKS</p>
         ${customerContactFooter}
     `),
   });
@@ -351,32 +351,61 @@ export async function sendDocumentEmail(doc: {
   docNumber: string;
   clientName: string;
   clientEmail: string;
+  clientPhone?: string | null;
+  company?: string | null;
+  address?: string | null;
   issueDate: string;
   dueDate?: string | null;
-  items: { description: string; details?: string[]; quantity: number; unitPrice: number }[];
+  items: { description: string; details?: string[]; quantity: number; unitPrice?: number; unit_price?: number }[];
   notes?: string | null;
 }) {
   const isQuote = doc.docType === 'quote';
   const label = isQuote ? 'quote' : 'invoice';
-  const total = doc.items.reduce((s, i) => s + (i.quantity || 0) * (i.unitPrice || 0), 0);
+  const priceOf = (i: { unitPrice?: number; unit_price?: number }) => i.unitPrice ?? i.unit_price ?? 0;
+  const total = doc.items.reduce((s, i) => s + (i.quantity || 0) * priceOf(i), 0);
   const money = (n: number) => `£${n.toFixed(2)}`;
 
   const itemRows = doc.items
     .map(
       (i) => `<tr>
-        <td style="padding: 10px 16px; color: #e5e7eb; font-size: 14px; border-bottom: 1px solid #2a3040;">${esc(i.description)}${(i.details || []).filter(Boolean).map((d) => `<div style="color: #6b7280; font-size: 12px;">&bull; ${esc(d)}</div>`).join('')}</td>
-        <td style="padding: 10px 16px; color: #9ca3af; font-size: 14px; border-bottom: 1px solid #2a3040; text-align: center;">${i.quantity}</td>
-        <td style="padding: 10px 16px; color: #9ca3af; font-size: 14px; border-bottom: 1px solid #2a3040; text-align: right;">${money(i.unitPrice)}</td>
-        <td style="padding: 10px 16px; color: #e5e7eb; font-size: 14px; border-bottom: 1px solid #2a3040; text-align: right; font-weight: 600;">${money(i.quantity * i.unitPrice)}</td>
+        <td style="padding: 12px 16px; border-bottom: 1px solid #2a3040;">
+          <div style="color: #e5e7eb; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${esc(i.description)}</div>
+          ${(i.details || []).filter(Boolean).map((d) => `<div style="color: #6b7280; font-size: 12px;">&bull; ${esc(d)}</div>`).join('')}
+          <div style="color: #9ca3af; font-size: 12px; margin-top: 8px;">${i.quantity} &times; ${money(priceOf(i))}</div>
+          <div style="color: #e5e7eb; font-size: 15px; font-weight: 700; margin-top: 2px;">${money((i.quantity || 0) * priceOf(i))}</div>
+        </td>
       </tr>`
     )
     .join('');
+
+  let pdf: Buffer | null = null;
+  try {
+    const { buildDocumentPdf } = await import('./documentPdf');
+    pdf = await buildDocumentPdf({
+      docType: doc.docType,
+      docNumber: doc.docNumber,
+      clientName: doc.clientName,
+      clientEmail: doc.clientEmail,
+      clientPhone: doc.clientPhone,
+      company: doc.company,
+      address: doc.address,
+      issueDate: doc.issueDate,
+      dueDate: doc.dueDate,
+      items: doc.items,
+      notes: doc.notes,
+    });
+  } catch (err) {
+    console.error('PDF generation failed, sending without attachment:', err);
+  }
 
   const { error } = await getResend().emails.send({
     from: fromEmail,
     to: doc.clientEmail,
     replyTo: 'support@wearelynks.com',
     subject: `${isQuote ? 'Quote' : 'Invoice'} ${doc.docNumber} | We Are LYNKS`,
+    attachments: pdf
+      ? [{ filename: `${doc.docNumber}.pdf`, content: pdf.toString('base64') }]
+      : undefined,
     html: brandedEmailShell(`
         <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Your ${label} from We Are LYNKS</h2>
         <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(doc.clientName)},</p>
@@ -386,28 +415,27 @@ export async function sendDocumentEmail(doc: {
           <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;${doc.dueDate ? ' border-bottom: 1px solid #2a3040;' : ''}">Issue date</td><td style="padding: 12px 16px; color: #e5e7eb;${doc.dueDate ? ' border-bottom: 1px solid #2a3040;' : ''}">${esc(doc.issueDate)}</td></tr>
           ${doc.dueDate ? `<tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;">${isQuote ? 'Valid until' : 'Due date'}</td><td style="padding: 12px 16px; color: #e5e7eb;">${esc(doc.dueDate)}</td></tr>` : ''}
         </table>
-        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;" width="100%">
           <tr>
-            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040;">ITEM</td>
-            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040; text-align: center;">QTY</td>
-            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040; text-align: right;">PRICE</td>
-            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040; text-align: right;">TOTAL</td>
+            <td style="padding: 10px 16px; color: #dbf72c; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid #2a3040;">ITEMS</td>
           </tr>
           ${itemRows}
           <tr>
-            <td colspan="3" style="padding: 14px 16px; color: #9ca3af; font-size: 13px; text-align: right; font-weight: 700;">${isQuote ? 'TOTAL' : 'BALANCE DUE'}</td>
-            <td style="padding: 14px 16px; color: #dbf72c; font-size: 16px; text-align: right; font-weight: 800;">${money(total)}</td>
+            <td style="padding: 14px 16px; text-align: right;">
+              <span style="color: #9ca3af; font-size: 13px; font-weight: 700;">${isQuote ? 'TOTAL' : 'BALANCE DUE'}</span>
+              <span style="color: #dbf72c; font-size: 16px; font-weight: 800; margin-left: 16px;">${money(total)}</span>
+            </td>
           </tr>
         </table>
         ${doc.notes ? `<p style="margin: 16px 0 0; color: #9ca3af; font-size: 14px; white-space: pre-wrap;">${esc(doc.notes)}</p>` : ''}
         <p style="margin: 24px 0 0; color: #9ca3af;">If you have any questions, just reply to this email.</p>
-        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias, We Are LYNKS</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias - We Are LYNKS</p>
         ${customerContactFooter}
     `),
   });
 
   if (error) {
-    throw new Error(`${label} email failed`);
+    throw new Error(`${label} email failed: ${error.message || JSON.stringify(error)}`);
   }
 }
 

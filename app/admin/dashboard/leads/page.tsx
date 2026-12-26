@@ -66,6 +66,7 @@ const COLUMNS: { status: string; label: string; dot: string; header: string }[] 
   { status: 'new', label: 'New', dot: 'bg-gray-400', header: 'text-gray-300' },
   { status: 'yellow', label: 'In Progress', dot: 'bg-yellow-400', header: 'text-yellow-300' },
   { status: 'green', label: 'Interested', dot: 'bg-[#dbf72c]', header: 'text-[#dbf72c]' },
+  { status: 'red', label: 'Not Interested', dot: 'bg-red-500', header: 'text-red-400' },
 ];
 
 const statusLabel = (s: string) =>
@@ -203,32 +204,86 @@ export default function LeadsPage() {
 
   const modalOpen = isCreating || selectedId !== null;
   const inputClass = 'w-full px-4 py-2.5 rounded-lg bg-gray-800/60 border border-gray-700 text-white focus:outline-none focus:border-[#dbf72c]';
-  const deadLeads = leads.filter((l) => l.status === 'red');
 
-  const renderRows = (status: string) =>
+  const num = (i: number, total: number) => (total > 1 ? ` ${String(i + 1).padStart(2, '0')}` : '');
+
+  const Field = ({ label, value, valueClass = 'text-gray-300' }: { label: string; value: string; valueClass?: string }) => (
+    <div className="truncate">
+      <span className="text-gray-500">{label}: </span>
+      <span className={valueClass}>{value}</span>
+    </div>
+  );
+
+  const renderCards = (status: string) =>
     leads
       .filter((l) => l.status === status)
-      .map((lead) => (
-        <tr
-          key={lead.id}
-          className="hover:bg-gray-800/30 transition-colors cursor-pointer"
-          onClick={() => selectLead(lead)}
-        >
-          <td className="px-4 py-3">
-            <div className="text-white font-medium">{lead.name}</div>
-            {lead.company && <div className="text-gray-400 text-sm">{lead.company}</div>}
-            {lead.service_interest && <div className="text-gray-500 text-xs">{lead.service_interest}</div>}
-          </td>
-          <td className="px-4 py-3 text-gray-300 text-sm whitespace-nowrap">
-            {lead.estimated_value != null ? `£${Number(lead.estimated_value).toLocaleString()}` : '-'}
-          </td>
-        </tr>
-      ));
+      .map((lead) => {
+        const emails = lead.emails?.length ? lead.emails : lead.email ? [lead.email] : [];
+        const phones = lead.phones?.length ? lead.phones : lead.phone ? [lead.phone] : [];
+        const addresses = lead.addresses?.filter(Boolean) || [];
+        const socials = lead.socials?.filter((s) => s.url) || [];
+        return (
+          <div
+            key={lead.id}
+            onClick={() => selectLead(lead)}
+            className={`bg-gray-900/70 border rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:border-[#dbf72c]/50 hover:shadow-lg hover:shadow-[#dbf72c]/5 ${
+              selectedId === lead.id ? 'border-[#dbf72c]/60' : 'border-gray-800'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="text-[#dbf72c] font-semibold truncate">{lead.company || lead.name}</div>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDelete(lead.id);
+                }}
+                className="text-gray-600 hover:text-red-400 transition-colors shrink-0"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+            <div className="space-y-1.5 text-sm">
+              <Field label="Name" value={lead.name} valueClass="text-white font-medium" />
+              {emails.map((e, i) => (
+                <Field key={e} label={`Email${num(i, emails.length)}`} value={e} />
+              ))}
+              {phones.map((p, i) => (
+                <Field key={p} label={`Number${num(i, phones.length)}`} value={p} />
+              ))}
+              {lead.company && <Field label="Company Name" value={lead.company} />}
+              {lead.service_interest && <Field label="Service Interest" value={lead.service_interest} />}
+              {lead.source && <Field label="Source" value={lead.source} />}
+              {lead.estimated_value != null && (
+                <Field
+                  label="Est. Value"
+                  value={`£${Number(lead.estimated_value).toLocaleString()}`}
+                  valueClass="text-[#dbf72c]"
+                />
+              )}
+              {lead.next_follow_up && (
+                <Field
+                  label="Next Follow-Up"
+                  value={new Date(lead.next_follow_up).toLocaleDateString('en-GB')}
+                />
+              )}
+              {addresses.map((a, i) => (
+                <div key={a} className="line-clamp-2">
+                  <span className="text-gray-500">Address{num(i, addresses.length)}: </span>
+                  <span className="text-gray-400">{a}</span>
+                </div>
+              ))}
+              {socials.map((s, i) => (
+                <Field key={`${s.platform}-${i}`} label={s.platform} value={s.url} valueClass="text-[#dbf72c]/70" />
+              ))}
+            </div>
+          </div>
+        );
+      });
 
   const renderTable = (status: string, label: string, dot: string, headerClass: string) => {
     const count = leads.filter((l) => l.status === status).length;
     return (
-      <div key={status} className="bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden">
+      <div key={status} className="bg-gray-900/40 rounded-2xl border border-gray-800 overflow-hidden">
         <div className="px-4 py-3 bg-gray-800/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full ${dot}`} />
@@ -236,20 +291,13 @@ export default function LeadsPage() {
           </div>
           <span className="text-xs text-gray-500">{count}</span>
         </div>
-        <div className="overflow-x-auto max-h-[500px]">
-          <table className="w-full">
-            <tbody className="divide-y divide-gray-800">
-              {renderRows(status)}
-              {count === 0 && (
-                <tr>
-                  <td colSpan={2} className="px-4 py-8 text-center text-gray-600 text-sm">
-                    No leads
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        {count === 0 ? (
+          <div className="py-8 text-center text-gray-600 text-sm">No leads</div>
+        ) : (
+          <div className="p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {renderCards(status)}
+          </div>
+        )}
       </div>
     );
   };
@@ -258,7 +306,7 @@ export default function LeadsPage() {
     <div>
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Leads</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Project Leads</h1>
           <p className="text-gray-400">Track potential customers from first contact through to won or lost</p>
         </div>
         <button
@@ -273,30 +321,9 @@ export default function LeadsPage() {
       {loading ? (
         <div className="text-white">Loading leads...</div>
       ) : (
-        <>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {COLUMNS.map((c) => renderTable(c.status, c.label, c.dot, c.header))}
-          </div>
-
-          {deadLeads.length > 0 && (
-            <div className="mt-6 bg-gray-900/50 rounded-2xl border border-gray-800 overflow-hidden opacity-80">
-              <div className="px-4 py-3 bg-gray-800/50 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
-                  <h2 className="font-semibold text-red-400">Not Interested</h2>
-                </div>
-                <span className="text-xs text-gray-500">{deadLeads.length}</span>
-              </div>
-              <div className="overflow-x-auto max-h-[300px]">
-                <table className="w-full">
-                  <tbody className="divide-y divide-gray-800">
-                    {renderRows('red')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </>
+        <div className="space-y-6">
+          {COLUMNS.map((c) => renderTable(c.status, c.label, c.dot, c.header))}
+        </div>
       )}
 
       {modalOpen && (
