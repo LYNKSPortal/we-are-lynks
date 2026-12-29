@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { sendDocumentEmail } from '@/lib/email';
+import { sendDocumentEmail, sendInvoiceReminderEmail } from '@/lib/email';
 import { fmtDate } from '@/lib/documentPreview';
 
 export async function GET(request: NextRequest) {
@@ -142,6 +142,45 @@ export async function PATCH(request: NextRequest) {
 
     if (!id) {
       return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+    }
+
+    if (body.action === 'reminder') {
+      const docRows = await sql`
+        SELECT doc_type, doc_number, client_name, client_email, client_phone, company, address,
+               issue_date::text AS issue_date, due_date::text AS due_date, items, notes
+        FROM invoices WHERE id = ${id}
+      `;
+      const doc = docRows[0];
+      if (!doc) {
+        return NextResponse.json({ error: 'Document not found' }, { status: 404 });
+      }
+      if (doc.doc_type !== 'invoice') {
+        return NextResponse.json({ error: 'Reminders only apply to invoices' }, { status: 400 });
+      }
+      if (!doc.client_email) {
+        return NextResponse.json({ error: 'Client email is required to send a reminder' }, { status: 400 });
+      }
+      try {
+        await sendInvoiceReminderEmail({
+          docNumber: doc.doc_number,
+          clientName: doc.client_name,
+          clientEmail: doc.client_email,
+          clientPhone: doc.client_phone,
+          company: doc.company,
+          address: doc.address,
+          issueDate: fmtDate(doc.issue_date),
+          dueDate: doc.due_date ? fmtDate(doc.due_date) : null,
+          items: doc.items || [],
+          notes: doc.notes,
+        });
+        return NextResponse.json({ message: 'Reminder sent', reminderSent: true }, { status: 200 });
+      } catch (err) {
+        console.error('Reminder email failed:', err);
+        return NextResponse.json(
+          { error: err instanceof Error ? err.message : 'Reminder failed to send', reminderSent: false },
+          { status: 500 }
+        );
+      }
     }
     if (sendEmail && !clientEmail) {
       return NextResponse.json({ error: 'Client email is required to send' }, { status: 400 });

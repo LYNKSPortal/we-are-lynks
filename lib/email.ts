@@ -439,6 +439,71 @@ export async function sendDocumentEmail(doc: {
   }
 }
 
+export async function sendInvoiceReminderEmail(doc: {
+  docNumber: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone?: string | null;
+  company?: string | null;
+  address?: string | null;
+  issueDate: string;
+  dueDate?: string | null;
+  items: { description: string; quantity: number; unitPrice?: number; unit_price?: number }[];
+  notes?: string | null;
+}) {
+  const priceOf = (i: { unitPrice?: number; unit_price?: number }) => i.unitPrice ?? i.unit_price ?? 0;
+  const total = doc.items.reduce((s, i) => s + (i.quantity || 0) * priceOf(i), 0);
+  const money = (n: number) => `£${n.toFixed(2)}`;
+
+  let pdf: Buffer | null = null;
+  try {
+    const { buildDocumentPdf } = await import('./documentPdf');
+    pdf = await buildDocumentPdf({
+      docType: 'invoice',
+      docNumber: doc.docNumber,
+      clientName: doc.clientName,
+      clientEmail: doc.clientEmail,
+      clientPhone: doc.clientPhone,
+      company: doc.company,
+      address: doc.address,
+      issueDate: doc.issueDate,
+      dueDate: doc.dueDate,
+      items: doc.items,
+      notes: doc.notes,
+    });
+  } catch (err) {
+    console.error('PDF generation failed, sending reminder without attachment:', err);
+  }
+
+  const { error } = await getResend().emails.send({
+    from: fromEmail,
+    to: doc.clientEmail,
+    replyTo: 'support@wearelynks.com',
+    subject: `Payment reminder: Invoice ${doc.docNumber} | We Are LYNKS`,
+    attachments: pdf
+      ? [{ filename: `${doc.docNumber}.pdf`, content: pdf.toString('base64') }]
+      : undefined,
+    html: brandedEmailShell(`
+        <h2 style="margin: 0 0 8px; color: #ffffff; font-size: 22px;">Payment reminder</h2>
+        <p style="margin: 0 0 4px; color: #9ca3af;">Hi ${esc(doc.clientName)},</p>
+        <p style="margin: 0; color: #9ca3af;">This is a friendly reminder that the following invoice ${doc.dueDate ? 'was due' : 'has a balance due'}${doc.dueDate ? ` on <strong style="color: #e5e7eb;">${esc(doc.dueDate)}</strong>` : ''} and is still outstanding. A copy is attached for your reference.</p>
+        <table style="border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #0c0f17; border-radius: 12px;">
+          <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Invoice</td><td style="padding: 12px 16px; color: #dbf72c; font-weight: 600; border-bottom: 1px solid #2a3040;">${esc(doc.docNumber)}</td></tr>
+          ${doc.dueDate ? `<tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px; border-bottom: 1px solid #2a3040;">Due date</td><td style="padding: 12px 16px; color: #e5e7eb; border-bottom: 1px solid #2a3040;">${esc(doc.dueDate)}</td></tr>` : ''}
+          <tr><td style="padding: 12px 16px; color: #9ca3af; font-size: 13px;">Balance due</td><td style="padding: 12px 16px; color: #dbf72c; font-weight: 800; font-size: 16px;">${money(total)}</td></tr>
+        </table>
+        <p style="margin: 0; color: #9ca3af;">If payment is already on its way, please disregard this message. Otherwise we'd appreciate settlement at your earliest convenience.</p>
+        <p style="margin: 24px 0 0; color: #9ca3af;">If you have any questions, just reply to this email.</p>
+        <p style="margin: 24px 0 0; color: #e5e7eb;">Tobias - We Are LYNKS</p>
+        ${customerContactFooter}
+    `),
+  });
+
+  if (error) {
+    throw new Error(`Reminder email failed: ${error.message || JSON.stringify(error)}`);
+  }
+}
+
 export async function sendSubmissionAutoReply({ name, email, kind }: { name: string; email: string; kind: 'enquiry' | 'quote' | 'meeting' | 'newsletter' }) {
   const intros: Record<typeof kind, { title: string; body: string }> = {
     enquiry: {

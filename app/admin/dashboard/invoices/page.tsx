@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Trash2, Plus, FileText, FileDown, X, Eye, Send } from 'lucide-react';
+import { Trash2, Plus, FileText, FileDown, X, Eye, Send, BellRing } from 'lucide-react';
 import { type InvoiceDoc, type LineItem, money, fmtDate, docTotal, openPrintPdf } from '@/lib/documentPreview';
 
 type FormState = {
@@ -83,6 +83,9 @@ export default function InvoicesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [contacts, setContacts] = useState<ContactOption[]>([]);
+  const [reminderDoc, setReminderDoc] = useState<InvoiceDoc | null>(null);
+  const [sendingReminder, setSendingReminder] = useState(false);
+  const [reminderError, setReminderError] = useState('');
 
   useEffect(() => {
     fetchDocs();
@@ -226,6 +229,27 @@ export default function InvoicesPage() {
     created_at: '',
   });
 
+  const handleSendReminder = async () => {
+    if (!reminderDoc || sendingReminder) return;
+    setSendingReminder(true);
+    setReminderError('');
+    try {
+      const response = await fetch('/api/admin/invoices', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: reminderDoc.id, action: 'reminder' }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Reminder failed to send');
+      alert(`Payment reminder emailed to ${reminderDoc.client_email}`);
+      setReminderDoc(null);
+    } catch (err) {
+      setReminderError(err instanceof Error ? err.message : 'Reminder failed to send');
+    } finally {
+      setSendingReminder(false);
+    }
+  };
+
   const statusOptions = form.docType === 'invoice'
     ? ['draft', 'sent', 'paid', 'overdue']
     : ['draft', 'sent', 'accepted', 'declined', 'expired'];
@@ -333,6 +357,20 @@ export default function InvoicesPage() {
                           <td className="px-4 py-3 text-right text-white font-medium">{money(docTotal(doc.items || []))}</td>
                           <td className="px-4 py-3 text-right">
                             <div className="flex justify-end gap-3">
+                              {doc.doc_type === 'invoice' && (doc.status === 'sent' || doc.status === 'overdue') && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setReminderError('');
+                                    setReminderDoc(doc);
+                                  }}
+                                  className={`transition-colors ${doc.client_email ? 'text-gray-400 hover:text-[#dbf72c]' : 'text-gray-700 cursor-not-allowed'}`}
+                                  title={doc.client_email ? 'Send payment reminder' : 'Add a client email to send a reminder'}
+                                  disabled={!doc.client_email}
+                                >
+                                  <BellRing size={18} />
+                                </button>
+                              )}
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -379,6 +417,52 @@ export default function InvoicesPage() {
         Total documents: {visibleDocs.length}
       </div>
       </>)}
+
+      {reminderDoc && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          onClick={() => !sendingReminder && setReminderDoc(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reminder-title"
+            className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-2xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="reminder-title" className="text-xl font-semibold text-white mb-3">Send Payment Reminder</h2>
+            <p className="text-gray-400 text-sm mb-2">
+              Email a payment reminder to the customer, with the invoice PDF attached:
+            </p>
+            <div className="bg-gray-800/60 rounded-lg p-4 mb-4 text-sm space-y-1">
+              <div className="text-white font-medium">{reminderDoc.doc_number}</div>
+              <div className="text-gray-300">{reminderDoc.client_name}</div>
+              <div className="text-[#dbf72c]">{reminderDoc.client_email}</div>
+              <div className="text-gray-400">Balance due: <span className="text-white font-semibold">{money(docTotal(reminderDoc.items || []))}</span></div>
+            </div>
+            {reminderError && <p role="alert" className="text-red-400 text-sm mb-4">{reminderError}</p>}
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setReminderDoc(null)}
+                disabled={sendingReminder}
+                className="text-gray-300 px-4 py-2 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSendReminder}
+                disabled={sendingReminder}
+                className="flex items-center gap-2 bg-[#dbf72c] text-[#0c0f17] font-semibold rounded-lg px-5 py-2 disabled:opacity-50"
+              >
+                <Send size={16} />
+                {sendingReminder ? 'Sending…' : 'Send Reminder'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {panelOpen && (
         <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6">
@@ -653,6 +737,20 @@ export default function InvoicesPage() {
                   <Eye size={18} />
                   Preview &amp; PDF
                 </button>
+                {!isCreating && form.docType === 'invoice' && (
+                  <button
+                    onClick={() => {
+                      setReminderError('');
+                      setReminderDoc(selectedDoc);
+                    }}
+                    disabled={!form.clientEmail}
+                    className="flex items-center gap-2 px-4 py-3 rounded-lg font-semibold text-gray-300 border border-gray-700 hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    title={form.clientEmail ? `Send payment reminder to ${form.clientEmail}` : 'Add a client email to send a reminder'}
+                  >
+                    <BellRing size={18} />
+                    Send Reminder
+                  </button>
+                )}
                 <button
                   onClick={cancelPanel}
                   className="px-4 py-3 rounded-lg font-semibold text-gray-300 border border-gray-700 hover:bg-gray-800 transition-colors"
